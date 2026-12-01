@@ -44,8 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const instrPanes = document.querySelectorAll('.device-instr-pane');
     const installAppBtn = document.getElementById('installAppBtn');
 
-    // VERSIÓN DEL CATÁLOGO: Sube este número (v17, v18...) cada vez que edites las emisoras aquí
-    const CATALOG_VERSION = 'sol_stations_v17';
+    // VERSIÓN DEL CATÁLOGO: Sube este número (v18, v19...) cada vez que edites las emisoras aquí
+    const CATALOG_VERSION = 'sol_stations_v18';
 
     // Limpia versiones anteriores del almacenamiento local
     Object.keys(localStorage).forEach(key => {
@@ -595,29 +595,364 @@ document.addEventListener('DOMContentLoaded', () => {
         updateMediaSession();
     }
 
+    // --- GENERADOR DE CARÁTULA DE MARCA (SOL DIGITAL RADIO + RECEPTOR) ---
+    function extractStationDial(stationName) {
+        if (!stationName) return null;
+        const match = stationName.match(/\b(\d{2,3}\.\d{1,2})\b/);
+        return match ? match[1] : null;
+    }
+
+    function drawRoundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
+    function buildBrandedRadioArtwork(station, logoImage) {
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = 800;
+        offCanvas.height = 600;
+        const ctx = offCanvas.getContext('2d');
+
+        // 1. Fondo azul marino profundo
+        const bgGrad = ctx.createRadialGradient(400, 270, 50, 400, 300, 520);
+        bgGrad.addColorStop(0, '#162440');
+        bgGrad.addColorStop(1, '#080e1c');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 800, 600);
+
+        // 2. Soles decorativos y rayos dorados (centro y esquinas)
+        function drawSunMotif(cx, cy, radius, rayLen, rays) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            for (let i = 0; i < rays; i++) {
+                const angle = (i * Math.PI * 2) / rays;
+                ctx.save();
+                ctx.rotate(angle);
+                const rayGrad = ctx.createLinearGradient(0, -radius, 0, -radius - rayLen);
+                rayGrad.addColorStop(0, '#eab308');
+                rayGrad.addColorStop(1, 'rgba(234, 179, 8, 0.15)');
+                ctx.fillStyle = rayGrad;
+                ctx.beginPath();
+                ctx.moveTo(-6, -radius + 2);
+                ctx.lineTo(0, -radius - rayLen);
+                ctx.lineTo(6, -radius + 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+            const sunCore = ctx.createRadialGradient(0, 0, 10, 0, 0, radius);
+            sunCore.addColorStop(0, '#fde047');
+            sunCore.addColorStop(0.7, '#ca8a04');
+            sunCore.addColorStop(1, '#854d0e');
+            ctx.fillStyle = sunCore;
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Soles de las 4 esquinas y sol central detrás del radio
+        drawSunMotif(0, 0, 68, 52, 24);
+        drawSunMotif(800, 0, 68, 52, 24);
+        drawSunMotif(0, 520, 68, 52, 24);
+        drawSunMotif(800, 520, 68, 52, 24);
+        drawSunMotif(400, 265, 118, 72, 32);
+
+        // 3. Antena metálica telescópica superior
+        ctx.save();
+        const antGrad = ctx.createLinearGradient(230, 82, 540, 155);
+        antGrad.addColorStop(0, '#f8fafc');
+        antGrad.addColorStop(0.5, '#94a3b8');
+        antGrad.addColorStop(1, '#475569');
+        ctx.strokeStyle = antGrad;
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(540, 155);
+        ctx.lineTo(235, 84);
+        ctx.stroke();
+
+        // Punta de la antena
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(232, 83, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 4. Perilla lateral derecha de sintonía
+        const dialGrad = ctx.createLinearGradient(640, 215, 675, 290);
+        dialGrad.addColorStop(0, '#d4af37');
+        dialGrad.addColorStop(0.5, '#785a28');
+        dialGrad.addColorStop(1, '#fde047');
+        ctx.fillStyle = dialGrad;
+        drawRoundRectPath(ctx, 636, 212, 34, 78, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#3f2e10';
+        ctx.lineWidth = 2;
+        for (let ry = 220; ry <= 282; ry += 7) {
+            ctx.beginPath();
+            ctx.moveTo(644, ry);
+            ctx.lineTo(668, ry);
+            ctx.stroke();
+        }
+
+        // 5. Cuerpo principal del receptor (bordes cuadrados suavizados, azul y dorado)
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        const bodyGrad = ctx.createLinearGradient(160, 150, 640, 440);
+        bodyGrad.addColorStop(0, '#1e355d');
+        bodyGrad.addColorStop(0.5, '#132442');
+        bodyGrad.addColorStop(1, '#0c182e');
+        ctx.fillStyle = bodyGrad;
+        drawRoundRectPath(ctx, 160, 150, 480, 290, 22);
+        ctx.fill();
+        ctx.restore();
+
+        // Borde dorado exterior y panel interior cepillado
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 5;
+        drawRoundRectPath(ctx, 160, 150, 480, 290, 22);
+        ctx.stroke();
+
+        const innerPanelGrad = ctx.createLinearGradient(174, 192, 626, 428);
+        innerPanelGrad.addColorStop(0, '#cbd5e1');
+        innerPanelGrad.addColorStop(0.5, '#94a3b8');
+        innerPanelGrad.addColorStop(1, '#64748b');
+        ctx.fillStyle = innerPanelGrad;
+        drawRoundRectPath(ctx, 174, 192, 452, 236, 14);
+        ctx.fill();
+
+        // 6. Botones superiores: POWER, FM, AM, SCAN
+        const topLabels = ['POWER', 'FM', 'AM', 'SCAN'];
+        topLabels.forEach((lbl, idx) => {
+            const bx = 456 + idx * 42;
+            const by = 172;
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 9px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(lbl, bx + 16, by - 4);
+
+            ctx.fillStyle = '#334155';
+            drawRoundRectPath(ctx, bx, by, 32, 12, 3);
+            ctx.fill();
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        });
+
+        // 7. Ventana izquierda para la portada de la emisora (sin iconos falsos)
+        const winX = 188, winY = 206, winW = 248, winH = 208;
+        ctx.fillStyle = '#090d16';
+        drawRoundRectPath(ctx, winX, winY, winW, winH, 12);
+        ctx.fill();
+
+        ctx.save();
+        drawRoundRectPath(ctx, winX + 4, winY + 4, winW - 8, winH - 8, 9);
+        ctx.clip();
+
+        if (logoImage) {
+            // Fondo difuminado del mismo logo para rellenar bordes si no es cuadrado
+            ctx.filter = 'blur(12px) brightness(0.45)';
+            ctx.drawImage(logoImage, winX, winY, winW, winH);
+            ctx.filter = 'none';
+
+            // Portada centrada proporcionalmente
+            const scale = Math.min((winW - 18) / logoImage.width, (winH - 18) / logoImage.height);
+            const drawW = logoImage.width * scale;
+            const drawH = logoImage.height * scale;
+            const drawX = winX + (winW - drawW) / 2;
+            const drawY = winY + (winH - drawH) / 2;
+            ctx.drawImage(logoImage, drawX, drawY, drawW, drawH);
+        } else {
+            // Respaldo elegante si el servidor de la imagen bloquea CORS
+            const fallbackGrad = ctx.createLinearGradient(winX, winY, winX + winW, winY + winH);
+            fallbackGrad.addColorStop(0, '#1e293b');
+            fallbackGrad.addColorStop(1, '#0f172a');
+            ctx.fillStyle = fallbackGrad;
+            ctx.fillRect(winX, winY, winW, winH);
+
+            ctx.fillStyle = '#eab308';
+            ctx.beginPath();
+            ctx.arc(winX + winW / 2, winY + winH / 2 - 12, 32, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(station.name.slice(0, 22), winX + winW / 2, winY + winH / 2 + 44);
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 3;
+        drawRoundRectPath(ctx, winX, winY, winW, winH, 12);
+        ctx.stroke();
+
+        // 8. Pantalla digital naranja a la derecha (Número FM/MHz o "ON AIR")
+        const scrX = 450, scrY = 206, scrW = 162, scrH = 74;
+        const scrGrad = ctx.createLinearGradient(scrX, scrY, scrX, scrY + scrH);
+        scrGrad.addColorStop(0, '#ff8c00');
+        scrGrad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = scrGrad;
+        drawRoundRectPath(ctx, scrX, scrY, scrW, scrH, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        const dialNum = extractStationDial(station.name);
+        ctx.fillStyle = '#1c1917';
+        if (dialNum) {
+            ctx.font = 'bold 12px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('FM', scrX + 10, scrY + 18);
+
+            ctx.font = 'bold 36px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(dialNum, scrX + scrW / 2 - 6, scrY + 54);
+
+            ctx.font = 'bold 11px monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('MHz', scrX + scrW - 8, scrY + 64);
+        } else {
+            ctx.font = 'bold 30px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('ON AIR', scrX + scrW / 2, scrY + 50);
+        }
+
+        // 9. Bloque PRESET TUNING (1-5 + SLEEP arriba, 6-10 + SAVE abajo)
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('PRESET TUNING', scrX + scrW / 2, 294);
+
+        const row1 = ['1', '2', '3', '4', '5', 'SLEEP'];
+        const row2 = ['6', '7', '8', '9', '10', 'SAVE'];
+        const btnW = 24, btnH = 14, gap = 3;
+
+        row1.forEach((txt, i) => {
+            const px = scrX + i * (btnW + gap);
+            const py = 300;
+            ctx.fillStyle = '#1e293b';
+            drawRoundRectPath(ctx, px, py, btnW, btnH, 3);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = txt.length > 2 ? 'bold 6px sans-serif' : 'bold 8px sans-serif';
+            ctx.fillText(txt, px + btnW / 2, py + 10);
+        });
+
+        row2.forEach((txt, i) => {
+            const px = scrX + i * (btnW + gap);
+            const py = 319;
+            ctx.fillStyle = '#1e293b';
+            drawRoundRectPath(ctx, px, py, btnW, btnH, 3);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = txt.length > 2 ? 'bold 6px sans-serif' : 'bold 8px sans-serif';
+            ctx.fillText(txt, px + btnW / 2, py + 10);
+        });
+
+        // 10. Perillas inferiores (VOL y TONE)
+        function drawKnob(kx, ky, label) {
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(kx, ky, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            const kGrad = ctx.createRadialGradient(kx - 4, ky - 4, 2, kx, ky, 15);
+            kGrad.addColorStop(0, '#f8fafc');
+            kGrad.addColorStop(1, '#475569');
+            ctx.fillStyle = kGrad;
+            ctx.beginPath();
+            ctx.arc(kx, ky, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, kx, ky + 32);
+        }
+
+        drawKnob(488, 375, 'VOL');
+        drawKnob(574, 375, 'TONE');
+
+        // 11. Pie de página inferior: Sol Digital Radio - Rocola Digital
+        ctx.fillStyle = '#070d19';
+        ctx.fillRect(0, 520, 800, 80);
+
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 520);
+        ctx.lineTo(800, 520);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f3d06b';
+        ctx.font = '600 28px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Sol Digital Radio - Rocola Digital', 400, 568);
+
+        return offCanvas.toDataURL('image/png');
+    }
+
     // --- CONTROLES EN SEGUNDO PLANO (NOTIFICACIONES / PANTALLA DE BLOQUEO) ---
+    let artworkRenderToken = 0;
+
+    function applyMediaSessionMetadata(station, artworkSrc) {
+        if (!('mediaSession' in navigator)) return;
+
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: station.name,
+            artist: 'Sol Digital Radio - Rocola Digital',
+            album: 'Sol Digital Radio',
+            artwork: [
+                { src: artworkSrc, sizes: '800x600', type: 'image/png' }
+            ]
+        });
+
+        navigator.mediaSession.playbackState = (isPlaying || isConnecting) ? 'playing' : 'paused';
+    }
+
     function updateMediaSession() {
         if (!('mediaSession' in navigator)) return;
 
         const station = stations[activeStationIndex];
         if (!station) return;
 
-        const artworkUrl = station.logo || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop&q=80';
-        const countryText = formatCategoryLabel(station.category);
-        const genreText = station.genre || 'General';
+        const currentToken = ++artworkRenderToken;
 
-        navigator.mediaSession.metadata = new MediaMetadata({
-            title: `${station.name} — Sol Digital Radio`,
-            artist: `Sol Digital Radio • ${countryText} • ${genreText}`,
-            album: 'Sol Digital Radio • Rocola Digital',
-            artwork: [
-                { src: artworkUrl, sizes: '96x96', type: 'image/png' },
-                { src: artworkUrl, sizes: '192x192', type: 'image/png' },
-                { src: artworkUrl, sizes: '512x512', type: 'image/png' }
-            ]
-        });
+        // Render inmediato con marco de marca mientras carga la imagen externa
+        const initialArtwork = buildBrandedRadioArtwork(station, null);
+        applyMediaSessionMetadata(station, initialArtwork);
 
-        navigator.mediaSession.playbackState = (isPlaying || isConnecting) ? 'playing' : 'paused';
+        if (station.logo) {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                if (currentToken !== artworkRenderToken) return;
+                try {
+                    const composedArtwork = buildBrandedRadioArtwork(station, img);
+                    applyMediaSessionMetadata(station, composedArtwork);
+                } catch (e) {
+                    // Si el canvas queda bloqueado por CORS, mantiene el diseño base
+                }
+            };
+            img.src = station.logo;
+        }
     }
 
     if ('mediaSession' in navigator) {
