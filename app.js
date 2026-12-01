@@ -603,11 +603,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!station) return;
 
         const artworkUrl = station.logo || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop&q=80';
+        const countryText = formatCategoryLabel(station.category);
+        const genreText = station.genre || 'General';
 
         navigator.mediaSession.metadata = new MediaMetadata({
-            title: station.name,
-            artist: `${formatCategoryLabel(station.category)} • ${station.genre || 'General'}`,
-            album: 'Sol Digital Radio',
+            title: `${station.name} — Sol Digital Radio`,
+            artist: `Sol Digital Radio • ${countryText} • ${genreText}`,
+            album: 'Sol Digital Radio • Rocola Digital',
             artwork: [
                 { src: artworkUrl, sizes: '96x96', type: 'image/png' },
                 { src: artworkUrl, sizes: '192x192', type: 'image/png' },
