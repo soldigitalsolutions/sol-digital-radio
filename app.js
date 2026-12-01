@@ -44,8 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const instrPanes = document.querySelectorAll('.device-instr-pane');
     const installAppBtn = document.getElementById('installAppBtn');
 
-    // VERSIÓN DEL CATÁLOGO: Sube este número (v15, v16...) cada vez que edites las emisoras aquí
-    const CATALOG_VERSION = 'sol_stations_v18';
+    // VERSIÓN DEL CATÁLOGO: Sube este número (v17, v18...) cada vez que edites las emisoras aquí
+    const CATALOG_VERSION = 'sol_stations_v17';
 
     // Limpia versiones anteriores del almacenamiento local
     Object.keys(localStorage).forEach(key => {
@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
             name: "Olímpica Estéreo Barranquilla", 
             category: "colombia", 
             genre: "General",
-            url: "https://playerservices.streamtheworld.com/api/livestream-redirect/OLP_BARRANQUILLA_SC", 
+            url: "https://playerservices.streamtheworld.com/api/livestream-redirect/OLIMPICA_BAQ.aac", 
             logo: "https://static.mytuner.mobi/media/tvos_radios/913/olimpica-stereo-barranquilla-921-fm.a7f8c4c5.png" 
         },
         { 
@@ -83,13 +83,6 @@ document.addEventListener('DOMContentLoaded', () => {
             genre: "General",
             url: "https://playerservices.streamtheworld.com/api/livestream-redirect/LA_KALLE.mp3", 
             logo: "https://thumbnail.anii.io/co/120f8533-a122-11ef-8b9a-60ad4349a14f.webp" 
-        },
-        { 
-            name: "Radio Disney Costa Rica", 
-            category: "costa rica", 
-            genre: "General",
-            url: "https://playerservices.streamtheworld.com/api/livestream-redirect/DISNEY_CRI_SJ_ADP.m3u8", 
-            logo: "https://radioarg.net/storage/radios/19431/84085/conversions/vPeIqefHtuHw8tsmchYt20FxZpimiL-metaZGlzbmV5LWNvc3RhLXJpY2Eud2VicA==--lg.webp" 
         },
         { 
             name: "Himnos Cristianos Del Ayer", 
@@ -355,6 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stationLogoImg.src = station.logo || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop&q=80';
         
         renderCatalog();
+        updateMediaSession();
     }
 
     function renderAdminList() {
@@ -538,6 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
         statusText.textContent = 'En Sintonía';
         serverStatusIndicator.style.borderColor = '#22c55e';
         liveBadgeIndicator.classList.add('active');
+        updateMediaSession();
     });
 
     audioStream.addEventListener('waiting', () => {
@@ -557,6 +552,7 @@ document.addEventListener('DOMContentLoaded', () => {
         playIcon.className = 'fa-solid fa-play';
         stationCoverFrame.classList.remove('playing');
         liveBadgeIndicator.classList.remove('active');
+        updateMediaSession();
     });
 
     function startPlayback() {
@@ -569,6 +565,7 @@ document.addEventListener('DOMContentLoaded', () => {
         statusText.textContent = 'Conectando...';
         stationCoverFrame.classList.remove('playing');
         liveBadgeIndicator.classList.remove('active');
+        updateMediaSession();
 
         audioStream.volume = volumeSlider.value;
         audioStream.src = station.url;
@@ -582,6 +579,7 @@ document.addEventListener('DOMContentLoaded', () => {
             playIcon.className = 'fa-solid fa-play';
             stationCoverFrame.classList.remove('playing');
             liveBadgeIndicator.classList.remove('active');
+            updateMediaSession();
         });
     }
 
@@ -594,6 +592,60 @@ document.addEventListener('DOMContentLoaded', () => {
         stationCoverFrame.classList.remove('playing');
         statusText.textContent = 'Detenido';
         liveBadgeIndicator.classList.remove('active');
+        updateMediaSession();
+    }
+
+    // --- CONTROLES EN SEGUNDO PLANO (NOTIFICACIONES / PANTALLA DE BLOQUEO) ---
+    function updateMediaSession() {
+        if (!('mediaSession' in navigator)) return;
+
+        const station = stations[activeStationIndex];
+        if (!station) return;
+
+        const artworkUrl = station.logo || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop&q=80';
+
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: station.name,
+            artist: `${formatCategoryLabel(station.category)} • ${station.genre || 'General'}`,
+            album: 'Sol Digital Radio',
+            artwork: [
+                { src: artworkUrl, sizes: '96x96', type: 'image/png' },
+                { src: artworkUrl, sizes: '192x192', type: 'image/png' },
+                { src: artworkUrl, sizes: '512x512', type: 'image/png' }
+            ]
+        });
+
+        navigator.mediaSession.playbackState = (isPlaying || isConnecting) ? 'playing' : 'paused';
+    }
+
+    if ('mediaSession' in navigator) {
+        navigator.mediaSession.setActionHandler('play', () => {
+            if (!isPlaying && !isConnecting) {
+                startPlayback();
+            }
+        });
+
+        navigator.mediaSession.setActionHandler('pause', () => {
+            stopPlayback();
+        });
+
+        navigator.mediaSession.setActionHandler('stop', () => {
+            stopPlayback();
+        });
+
+        navigator.mediaSession.setActionHandler('previoustrack', () => {
+            if (stations.length === 0) return;
+            activeStationIndex = (activeStationIndex - 1 + stations.length) % stations.length;
+            updateActiveStation();
+            startPlayback();
+        });
+
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
+            if (stations.length === 0) return;
+            activeStationIndex = (activeStationIndex + 1) % stations.length;
+            updateActiveStation();
+            startPlayback();
+        });
     }
 
     volumeSlider.addEventListener('input', (e) => {
