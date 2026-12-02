@@ -44,8 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const instrPanes = document.querySelectorAll('.device-instr-pane');
     const installAppBtn = document.getElementById('installAppBtn');
 
-    // VERSIÓN DEL CATÁLOGO: Sube este número (v18, v19...) cada vez que edites las emisoras aquí
-    const CATALOG_VERSION = 'sol_stations_v18';
+    // VERSIÓN DEL CATÁLOGO: Sube este número (v19, v20...) cada vez que edites las emisoras aquí
+    const CATALOG_VERSION = 'sol_stations_v19';
 
     // Limpia versiones anteriores del almacenamiento local
     Object.keys(localStorage).forEach(key => {
@@ -97,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentFilter = 'all';
     let isPlaying = false;
     let isConnecting = false;
+    let isManualStop = false;
 
     // --- FORMATEO AUTOMÁTICO DE PAÍSES Y BANDERAS ---
     function formatCategoryLabel(cat) {
@@ -525,6 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     audioStream.addEventListener('playing', () => {
+        isManualStop = false;
         isConnecting = false;
         isPlaying = true;
         playIcon.className = 'fa-solid fa-pause';
@@ -536,11 +538,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     audioStream.addEventListener('waiting', () => {
-        if (!audioStream.paused) {
+        if (!audioStream.paused && !isManualStop) {
             isConnecting = true;
             isPlaying = false;
             statusText.textContent = 'Conectando...';
             liveBadgeIndicator.classList.remove('active');
+            updateMediaSession();
+        }
+    });
+
+    audioStream.addEventListener('pause', () => {
+        if (!isConnecting) {
+            isPlaying = false;
+            playIcon.className = 'fa-solid fa-play';
+            stationCoverFrame.classList.remove('playing');
+            liveBadgeIndicator.classList.remove('active');
+            if (isManualStop) {
+                statusText.textContent = 'En Pausa';
+            }
+            updateMediaSession();
         }
     });
 
@@ -559,6 +575,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const station = stations[activeStationIndex];
         if (!station) return;
 
+        isManualStop = false;
         isConnecting = true;
         isPlaying = false;
         playIcon.className = 'fa-solid fa-pause';
@@ -568,7 +585,10 @@ document.addEventListener('DOMContentLoaded', () => {
         updateMediaSession();
 
         audioStream.volume = volumeSlider.value;
-        audioStream.src = station.url;
+        if (audioStream.src !== station.url) {
+            audioStream.src = station.url;
+            audioStream.load();
+        }
 
         audioStream.play().catch(err => {
             console.error("Error al reproducir:", err);
@@ -584,13 +604,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function stopPlayback() {
-        audioStream.pause();
-        audioStream.src = '';
+        // Pausa sin borrar audioStream.src para que Android conserve la notificación en pausa
+        isManualStop = true;
         isConnecting = false;
         isPlaying = false;
+        audioStream.pause();
         playIcon.className = 'fa-solid fa-play';
         stationCoverFrame.classList.remove('playing');
-        statusText.textContent = 'Detenido';
+        statusText.textContent = 'En Pausa';
         liveBadgeIndicator.classList.remove('active');
         updateMediaSession();
     }
@@ -623,13 +644,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const ctx = offCanvas.getContext('2d');
 
         // 1. Fondo azul marino profundo
-        const bgGrad = ctx.createRadialGradient(400, 270, 50, 400, 300, 520);
+        const bgGrad = ctx.createRadialGradient(470, 265, 50, 440, 300, 540);
         bgGrad.addColorStop(0, '#162440');
         bgGrad.addColorStop(1, '#080e1c');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, 800, 600);
 
-        // 2. Soles decorativos y rayos dorados (centro y esquinas)
+        // 2. Soles decorativos y rayos dorados
         function drawSunMotif(cx, cy, radius, rayLen, rays) {
             ctx.save();
             ctx.translate(cx, cy);
@@ -660,16 +681,18 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.restore();
         }
 
-        // Soles de las 4 esquinas y sol central detrás del radio
-        drawSunMotif(0, 0, 68, 52, 24);
-        drawSunMotif(800, 0, 68, 52, 24);
-        drawSunMotif(0, 520, 68, 52, 24);
-        drawSunMotif(800, 520, 68, 52, 24);
-        drawSunMotif(400, 265, 118, 72, 32);
+        drawSunMotif(0, 0, 66, 50, 24);
+        drawSunMotif(800, 0, 66, 50, 24);
+        drawSunMotif(0, 520, 66, 50, 24);
+        drawSunMotif(800, 520, 66, 50, 24);
+        drawSunMotif(470, 265, 114, 70, 32);
+
+        // Desplazamos el receptor a la derecha para dar aire al texto que Android pone a la izquierda
+        const ox = 82;
 
         // 3. Antena metálica telescópica superior
         ctx.save();
-        const antGrad = ctx.createLinearGradient(230, 82, 540, 155);
+        const antGrad = ctx.createLinearGradient(230 + ox, 82, 540 + ox, 155);
         antGrad.addColorStop(0, '#f8fafc');
         antGrad.addColorStop(0.5, '#94a3b8');
         antGrad.addColorStop(1, '#475569');
@@ -677,66 +700,64 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.lineWidth = 7;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(540, 155);
-        ctx.lineTo(235, 84);
+        ctx.moveTo(540 + ox, 155);
+        ctx.lineTo(235 + ox, 84);
         ctx.stroke();
 
-        // Punta de la antena
         ctx.fillStyle = '#e2e8f0';
         ctx.beginPath();
-        ctx.arc(232, 83, 6, 0, Math.PI * 2);
+        ctx.arc(232 + ox, 83, 6, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         // 4. Perilla lateral derecha de sintonía
-        const dialGrad = ctx.createLinearGradient(640, 215, 675, 290);
+        const dialGrad = ctx.createLinearGradient(640 + ox, 215, 675 + ox, 290);
         dialGrad.addColorStop(0, '#d4af37');
         dialGrad.addColorStop(0.5, '#785a28');
         dialGrad.addColorStop(1, '#fde047');
         ctx.fillStyle = dialGrad;
-        drawRoundRectPath(ctx, 636, 212, 34, 78, 8);
+        drawRoundRectPath(ctx, 636 + ox, 212, 34, 78, 8);
         ctx.fill();
         ctx.strokeStyle = '#3f2e10';
         ctx.lineWidth = 2;
         for (let ry = 220; ry <= 282; ry += 7) {
             ctx.beginPath();
-            ctx.moveTo(644, ry);
-            ctx.lineTo(668, ry);
+            ctx.moveTo(644 + ox, ry);
+            ctx.lineTo(668 + ox, ry);
             ctx.stroke();
         }
 
-        // 5. Cuerpo principal del receptor (bordes cuadrados suavizados, azul y dorado)
+        // 5. Cuerpo principal del receptor
         ctx.save();
         ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
         ctx.shadowBlur = 24;
         ctx.shadowOffsetY = 10;
-        const bodyGrad = ctx.createLinearGradient(160, 150, 640, 440);
+        const bodyGrad = ctx.createLinearGradient(160 + ox, 150, 640 + ox, 440);
         bodyGrad.addColorStop(0, '#1e355d');
         bodyGrad.addColorStop(0.5, '#132442');
         bodyGrad.addColorStop(1, '#0c182e');
         ctx.fillStyle = bodyGrad;
-        drawRoundRectPath(ctx, 160, 150, 480, 290, 22);
+        drawRoundRectPath(ctx, 160 + ox, 150, 480, 290, 22);
         ctx.fill();
         ctx.restore();
 
-        // Borde dorado exterior y panel interior cepillado
         ctx.strokeStyle = '#d4af37';
         ctx.lineWidth = 5;
-        drawRoundRectPath(ctx, 160, 150, 480, 290, 22);
+        drawRoundRectPath(ctx, 160 + ox, 150, 480, 290, 22);
         ctx.stroke();
 
-        const innerPanelGrad = ctx.createLinearGradient(174, 192, 626, 428);
+        const innerPanelGrad = ctx.createLinearGradient(174 + ox, 192, 626 + ox, 428);
         innerPanelGrad.addColorStop(0, '#cbd5e1');
         innerPanelGrad.addColorStop(0.5, '#94a3b8');
         innerPanelGrad.addColorStop(1, '#64748b');
         ctx.fillStyle = innerPanelGrad;
-        drawRoundRectPath(ctx, 174, 192, 452, 236, 14);
+        drawRoundRectPath(ctx, 174 + ox, 192, 452, 236, 14);
         ctx.fill();
 
         // 6. Botones superiores: POWER, FM, AM, SCAN
         const topLabels = ['POWER', 'FM', 'AM', 'SCAN'];
         topLabels.forEach((lbl, idx) => {
-            const bx = 456 + idx * 42;
+            const bx = 456 + ox + idx * 42;
             const by = 172;
             ctx.fillStyle = '#e2e8f0';
             ctx.font = 'bold 9px sans-serif';
@@ -751,8 +772,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.stroke();
         });
 
-        // 7. Ventana izquierda para la portada de la emisora (sin iconos falsos)
-        const winX = 188, winY = 206, winW = 248, winH = 208;
+        // 7. Ventana izquierda para la portada de la emisora
+        const winX = 188 + ox, winY = 206, winW = 248, winH = 208;
         ctx.fillStyle = '#090d16';
         drawRoundRectPath(ctx, winX, winY, winW, winH, 12);
         ctx.fill();
@@ -762,12 +783,10 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.clip();
 
         if (logoImage) {
-            // Fondo difuminado del mismo logo para rellenar bordes si no es cuadrado
             ctx.filter = 'blur(12px) brightness(0.45)';
             ctx.drawImage(logoImage, winX, winY, winW, winH);
             ctx.filter = 'none';
 
-            // Portada centrada proporcionalmente
             const scale = Math.min((winW - 18) / logoImage.width, (winH - 18) / logoImage.height);
             const drawW = logoImage.width * scale;
             const drawH = logoImage.height * scale;
@@ -775,7 +794,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const drawY = winY + (winH - drawH) / 2;
             ctx.drawImage(logoImage, drawX, drawY, drawW, drawH);
         } else {
-            // Respaldo elegante si el servidor de la imagen bloquea CORS
             const fallbackGrad = ctx.createLinearGradient(winX, winY, winX + winW, winY + winH);
             fallbackGrad.addColorStop(0, '#1e293b');
             fallbackGrad.addColorStop(1, '#0f172a');
@@ -800,7 +818,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.stroke();
 
         // 8. Pantalla digital naranja a la derecha (Número FM/MHz o "ON AIR")
-        const scrX = 450, scrY = 206, scrW = 162, scrH = 74;
+        const scrX = 450 + ox, scrY = 206, scrW = 162, scrH = 74;
         const scrGrad = ctx.createLinearGradient(scrX, scrY, scrX, scrY + scrH);
         scrGrad.addColorStop(0, '#ff8c00');
         scrGrad.addColorStop(1, '#ea580c');
@@ -887,10 +905,18 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.fillText(label, kx, ky + 32);
         }
 
-        drawKnob(488, 375, 'VOL');
-        drawKnob(574, 375, 'TONE');
+        drawKnob(488 + ox, 375, 'VOL');
+        drawKnob(574 + ox, 375, 'TONE');
 
-        // 11. Pie de página inferior: Sol Digital Radio - Rocola Digital
+        // 11. Degradado oscuro suave a la izquierda para que el texto de Android resalte sin tapar el arte
+        const leftScrim = ctx.createLinearGradient(0, 0, 310, 0);
+        leftScrim.addColorStop(0, 'rgba(7, 13, 25, 0.88)');
+        leftScrim.addColorStop(0.65, 'rgba(7, 13, 25, 0.45)');
+        leftScrim.addColorStop(1, 'rgba(7, 13, 25, 0)');
+        ctx.fillStyle = leftScrim;
+        ctx.fillRect(0, 0, 310, 520);
+
+        // 12. Pie de página inferior: Sol Digital Radio - Rocola Digital
         ctx.fillStyle = '#070d19';
         ctx.fillRect(0, 520, 800, 80);
 
@@ -935,7 +961,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const currentToken = ++artworkRenderToken;
 
-        // Render inmediato con marco de marca mientras carga la imagen externa
         const initialArtwork = buildBrandedRadioArtwork(station, null);
         applyMediaSessionMetadata(station, initialArtwork);
 
@@ -948,7 +973,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const composedArtwork = buildBrandedRadioArtwork(station, img);
                     applyMediaSessionMetadata(station, composedArtwork);
                 } catch (e) {
-                    // Si el canvas queda bloqueado por CORS, mantiene el diseño base
+                    // Mantiene el diseño base si hay restricción CORS
                 }
             };
             img.src = station.logo;
