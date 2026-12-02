@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b1324" />
+    <meta name="theme-color" content="#0b0f19" />
     <title>Sol Digital Radio - Rocola Digital</title>
 
     <!-- Open Graph / WhatsApp / Redes Sociales (.png) -->
@@ -20,7 +20,10 @@
     <meta name="twitter:description" content="¡Escucha las mejores emisoras en Sol Digital Radio!" />
     <meta name="twitter:image" content="https://soldigitalsolutions.github.io/sol-digital-radio/og-image.png" />
 
-    <!-- PWA Manifest y Estilos -->
+    <!-- Fuentes, PWA Manifest y Estilos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="manifest" href="manifest.json" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -28,89 +31,194 @@
 <body>
     <audio id="audioStream" preload="none"></audio>
 
-    <header class="app-header">
-        <div class="brand-box">
-            <h1>Sol Digital Radio</h1>
-            <span>Rocola Digital</span>
-        </div>
-        <div class="header-actions">
-            <button id="installAppBtn" class="btn-secondary hidden" type="button">Instalar App</button>
-            <button id="shareAppBtn" class="btn-secondary" type="button"><i class="fa-solid fa-share-nodes"></i> Compartir</button>
-            <button id="openHelpModalBtn" class="btn-secondary" type="button"><i class="fa-solid fa-circle-question"></i> Ayuda</button>
-            <button id="openAdminModalBtn" class="btn-secondary" type="button"><i class="fa-solid fa-gear"></i> Gestionar Radios</button>
-        </div>
-    </header>
+    <div class="jukebox-cabinet">
+        <header class="cabinet-header">
+            <div class="brand-title-group">
+                <div class="solar-logo-container" aria-hidden="true">
+                    <div class="solar-rays"></div>
+                    <div class="solar-core">
+                        <i class="fa-solid fa-compact-disc core-icon"></i>
+                    </div>
+                    <div class="satellite-orbit-path"></div>
+                    <div class="satellite-orbit">
+                        <i class="fa-solid fa-satellite satellite-icon"></i>
+                        <div class="satellite-tail">
+                            <span class="trail-note">♪</span>
+                            <span class="trail-note">♫</span>
+                            <span class="trail-note">♪</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="modern-title">Sol Digital Radio</h1>
+                    <p class="subtitle">Rocola Digital <span class="sep">•</span> <span class="epamar-sig">Epamar</span></p>
+                </div>
+            </div>
 
-    <main class="main-container">
-        <section class="player-panel">
-            <div id="serverStatusIndicator" class="status-pill">
-                <span id="liveBadgeIndicator" class="live-dot"></span>
+            <div id="serverStatusIndicator" class="server-status-pill">
+                <span class="dot"></span>
                 <span id="statusText">Listo</span>
             </div>
+        </header>
 
-            <div id="stationCoverFrame" class="cover-frame">
-                <img id="stationLogoImg" src="" alt="Portada de la emisora" />
-            </div>
+        <main class="cabinet-main-layout">
+            <section class="console-screen-panel">
+                <div class="virtual-screen">
+                    <div class="screen-header-bar">
+                        <div id="liveBadgeIndicator" class="live-badge-dynamic">
+                            <span class="pulse-dot"></span>
+                            <span>EN VIVO</span>
+                        </div>
+                    </div>
 
-            <div class="track-info">
-                <h2 id="currentTrackTitle">Cargando emisora...</h2>
-                <p id="currentTrackCategory">Nacionalidad: COLOMBIA</p>
-                <span id="currentGenreBadge" class="genre-badge">General</span>
-            </div>
+                    <div id="stationCoverFrame" class="station-cover-frame">
+                        <img id="stationLogoImg" src="" alt="Portada de la emisora" />
+                        <div class="equalizer-overlay">
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                        </div>
+                    </div>
 
-            <canvas id="audioCanvas" class="visualizer-canvas"></canvas>
+                    <div class="station-info-display">
+                        <h2 id="currentTrackTitle">Cargando emisora...</h2>
+                        <p id="currentTrackCategory">Nacionalidad: COLOMBIA</p>
+                        <span id="currentGenreBadge" class="genre-tag">General</span>
+                    </div>
 
-            <div class="player-controls">
-                <button id="prevBtn" class="ctrl-btn" type="button" aria-label="Anterior">
-                    <i class="fa-solid fa-backward-step"></i>
-                </button>
-                <button id="playPauseBtn" class="ctrl-btn primary" type="button" aria-label="Reproducir o pausar">
-                    <i id="playIcon" class="fa-solid fa-play"></i>
-                </button>
-                <button id="nextBtn" class="ctrl-btn" type="button" aria-label="Siguiente">
-                    <i class="fa-solid fa-forward-step"></i>
-                </button>
-            </div>
+                    <div class="screen-controls-deck">
+                        <div class="playback-buttons-group">
+                            <button id="prevBtn" class="deck-btn" type="button" aria-label="Anterior">
+                                <i class="fa-solid fa-backward-step"></i>
+                            </button>
+                            <button id="playPauseBtn" class="deck-btn play-main-btn" type="button" aria-label="Reproducir o pausar">
+                                <i id="playIcon" class="fa-solid fa-play"></i>
+                            </button>
+                            <button id="nextBtn" class="deck-btn" type="button" aria-label="Siguiente">
+                                <i class="fa-solid fa-forward-step"></i>
+                            </button>
+                        </div>
 
-            <div class="volume-box">
-                <i class="fa-solid fa-volume-high"></i>
-                <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" />
-            </div>
-        </section>
+                        <div class="volume-box">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen" />
+                        </div>
+                    </div>
+                </div>
 
-        <section class="directory-section">
-            <div id="directoryTabs" class="directory-tabs"></div>
-            <div id="stationsCatalogGrid" class="stations-grid"></div>
-        </section>
-    </main>
+                <div class="audio-visualizer-container">
+                    <canvas id="audioCanvas"></canvas>
+                </div>
+            </section>
+
+            <section class="directory-panel">
+                <div id="directoryTabs" class="directory-tabs"></div>
+                <div id="stationsCatalogGrid" class="stations-catalog-grid"></div>
+            </section>
+        </main>
+
+        <div class="cabinet-global-actions-bar">
+            <button id="installAppBtn" class="install-app-btn-global hidden" type="button">
+                <i class="fa-solid fa-download"></i> Instalar Aplicación
+            </button>
+            <button id="shareAppBtn" class="share-app-btn-global" type="button">
+                <i class="fa-solid fa-share-nodes"></i> Compartir Sol Digital Radio
+            </button>
+            <button id="openAdminModalBtn" class="hidden-admin-trigger-global" type="button">
+                <i class="fa-solid fa-sliders"></i> Administrar emisoras
+            </button>
+        </div>
+
+        <div class="colombia-flag-bar" aria-hidden="true">
+            <div class="stripe yellow"></div>
+            <div class="stripe blue"></div>
+            <div class="stripe red"></div>
+        </div>
+
+        <footer class="cabinet-footer">
+            <p class="brand-signature">Sol Digital Radio <span class="by-text">por</span> <span class="epamar-text">Epamar</span></p>
+            <p class="copyright">Sol Digital Solutions • Rocola Digital</p>
+        </footer>
+    </div>
+
+    <button id="openHelpModalBtn" class="floating-help-pill" type="button" aria-label="Ayuda e instalación">
+        <i class="fa-solid fa-sun sun-ic"></i>
+        <i class="fa-solid fa-radio radio-ic"></i>
+        <span>Ayuda</span>
+    </button>
 
     <!-- Modal Contraseña Admin -->
-    <div id="adminPasswordModal" class="modal hidden">
-        <div class="modal-card">
-            <h3>Acceso Administrador</h3>
-            <input id="adminPasswordInput" type="password" placeholder="Ingresa la contraseña" />
-            <div class="modal-actions">
-                <button id="submitPasswordBtn" class="btn-primary" type="button">Entrar</button>
+    <div id="adminPasswordModal" class="admin-modal hidden">
+        <div class="admin-card">
+            <h3><i class="fa-solid fa-lock"></i> Acceso Administrador</h3>
+            <p class="desc">Ingresa la clave para administrar el catálogo de emisoras.</p>
+            <div class="form-group">
+                <label for="adminPasswordInput">Contraseña</label>
+                <input id="adminPasswordInput" type="password" placeholder="Ingresa la contraseña" />
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
                 <button id="cancelPasswordBtn" class="btn-secondary" type="button">Cancelar</button>
+                <button id="submitPasswordBtn" class="btn-primary" type="button">Entrar</button>
             </div>
         </div>
     </div>
 
     <!-- Modal Panel Admin -->
-    <div id="adminDashboardModal" class="modal hidden">
-        <div class="modal-card wide">
-            <div class="modal-header">
-                <h3>Gestionar Emisoras</h3>
-                <button id="closeDashboardBtn" class="btn-secondary" type="button">Cerrar</button>
+    <div id="adminDashboardModal" class="admin-modal hidden">
+        <div class="admin-dashboard-container">
+            <div class="dashboard-top-bar">
+                <h3><i class="fa-solid fa-tower-broadcast"></i> Panel de Emisoras</h3>
+                <button id="closeDashboardBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
 
-            <div class="add-station-form">
-                <input id="inputStationName" type="text" placeholder="Nombre de la emisora" />
-                <input id="inputStationCategory" type="text" list="countriesList" placeholder="País (ej. colombia)" />
-                <input id="inputStationGenre" type="text" placeholder="Género (ej. General)" />
-                <input id="inputStreamUrl" type="url" placeholder="URL del stream" />
-                <input id="inputStationLogo" type="url" placeholder="URL de portada / logo" />
-                <button id="addStationBtn" class="btn-primary" type="button">Agregar Emisora</button>
+            <div class="github-export-banner">
+                <div class="github-export-info">
+                    <i class="fa-brands fa-github"></i>
+                    <div>
+                        <strong>Respaldar o actualizar HTML</strong>
+                        <p>Descarga una copia limpia de index.html cuando lo necesites.</p>
+                    </div>
+                </div>
+                <button id="downloadIndexBtn" class="btn-download-gh" type="button">
+                    <i class="fa-solid fa-file-arrow-down"></i> Descargar index.html
+                </button>
+            </div>
+
+            <div class="dashboard-grid-split">
+                <div class="add-station-form-card">
+                    <h4><i class="fa-solid fa-plus-circle"></i> Nueva Emisora</h4>
+                    <div class="form-group">
+                        <label for="inputStationName">Nombre</label>
+                        <input id="inputStationName" type="text" placeholder="Ej. Olímpica Estéreo 92.1" />
+                    </div>
+                    <div class="form-group">
+                        <label for="inputStationCategory">País / Nacionalidad</label>
+                        <input id="inputStationCategory" type="text" list="countriesList" placeholder="colombia" />
+                    </div>
+                    <div class="form-group">
+                        <label for="inputStationGenre">Género</label>
+                        <input id="inputStationGenre" type="text" placeholder="General" />
+                    </div>
+                    <div class="form-group">
+                        <label for="inputStreamUrl">URL del stream</label>
+                        <input id="inputStreamUrl" type="url" placeholder="https://..." />
+                    </div>
+                    <div class="form-group">
+                        <label for="inputStationLogo">URL de portada / logo</label>
+                        <input id="inputStationLogo" type="url" placeholder="https://..." />
+                    </div>
+                    <button id="addStationBtn" class="btn-primary full-btn" type="button">
+                        <i class="fa-solid fa-plus"></i> Agregar Emisora
+                    </button>
+                </div>
+
+                <div class="configure-stations-card">
+                    <h4><i class="fa-solid fa-list"></i> Emisoras Configuradas</h4>
+                    <div id="adminStationsList" class="admin-stations-scroll"></div>
+                </div>
             </div>
 
             <datalist id="countriesList">
@@ -121,36 +229,65 @@
                 <option value="argentina"></option>
                 <option value="estados unidos"></option>
             </datalist>
-
-            <div id="adminStationsList" class="admin-list"></div>
-
-            <div class="modal-footer">
-                <button id="downloadIndexBtn" class="btn-secondary" type="button">Descargar index.html</button>
-                <button id="shareAppBtnInternal" class="btn-primary" type="button">Compartir App</button>
-            </div>
         </div>
     </div>
 
     <!-- Modal Centro de Ayuda -->
-    <div id="helpDashboardModal" class="modal hidden">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3>Centro de Ayuda e Instalación</h3>
-                <button id="closeHelpDashBtn" class="btn-secondary" type="button">Cerrar</button>
+    <div id="helpDashboardModal" class="admin-modal hidden">
+        <div class="admin-dashboard-container help-dash-style">
+            <div class="dashboard-top-bar help-dash-top">
+                <h3><i class="fa-solid fa-circle-question"></i> Centro de Ayuda e Instalación</h3>
+                <button id="closeHelpDashBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-            <div class="device-tabs">
-                <button class="device-tab active" data-device="iphone" type="button">iPhone</button>
-                <button class="device-tab" data-device="android" type="button">Android</button>
-                <button class="device-tab" data-device="pc" type="button">PC</button>
-            </div>
-            <div id="instr-iphone" class="device-instr-pane active">
-                <p>Abre el enlace en Safari, toca el botón Compartir y elige <strong>Agregar a inicio</strong>.</p>
-            </div>
-            <div id="instr-android" class="device-instr-pane">
-                <p>Abre el enlace en Chrome, toca el menú de tres puntos y selecciona <strong>Instalar aplicación</strong> o <strong>Agregar a la pantalla principal</strong>.</p>
-            </div>
-            <div id="instr-pc" class="device-instr-pane">
-                <p>Desde Chrome o Edge puedes instalar la aplicación como acceso directo desde el menú del navegador.</p>
+
+            <div class="dashboard-grid-split help-grid-split">
+                <div class="welcome-message-card">
+                    <div class="welcome-icons-head">
+                        <i class="fa-solid fa-sun"></i>
+                        <i class="fa-solid fa-radio"></i>
+                    </div>
+                    <h4>Sol Digital Radio</h4>
+                    <p>Escucha emisoras en vivo desde tu celular o computador y comparte la rocola con quien quieras.</p>
+                    <button id="shareAppBtnInternal" class="share-app-btn-internal" type="button">
+                        <i class="fa-solid fa-share-nodes"></i> Compartir Aplicación
+                    </button>
+                </div>
+
+                <div class="help-instructions-box">
+                    <h4><i class="fa-solid fa-mobile-screen-button"></i> ¿Cómo instalar la app?</h4>
+                    <div class="device-selector-tabs">
+                        <button class="device-tab active" data-device="iphone" type="button">iPhone</button>
+                        <button class="device-tab" data-device="android" type="button">Android</button>
+                        <button class="device-tab" data-device="pc" type="button">PC</button>
+                    </div>
+
+                    <div id="instr-iphone" class="device-instr-pane active">
+                        <ol class="steps-list">
+                            <li>Abre la página en <b>Safari</b>.</li>
+                            <li>Toca el botón <b>Compartir</b> <i class="fa-solid fa-arrow-up-from-bracket"></i>.</li>
+                            <li>Elige <b>Agregar a inicio</b> y confirma.</li>
+                        </ol>
+                    </div>
+
+                    <div id="instr-android" class="device-instr-pane">
+                        <ol class="steps-list">
+                            <li>Abre la página en <b>Chrome</b>.</li>
+                            <li>Toca el menú de tres puntos <i class="fa-solid fa-ellipsis-vertical"></i>.</li>
+                            <li>Selecciona <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</li>
+                        </ol>
+                    </div>
+
+                    <div id="instr-pc" class="device-instr-pane">
+                        <ol class="steps-list">
+                            <li>Abre la página en <b>Chrome</b> o <b>Edge</b>.</li>
+                            <li>Usa el botón <b>Instalar Aplicación</b> o el ícono de instalar en la barra de direcciones.</li>
+                        </ol>
+                    </div>
+
+                    <p class="app-footer-note">Sol Digital Radio • Rocola Digital</p>
+                </div>
             </div>
         </div>
     </div>
