@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const installAppBtn = document.getElementById('installAppBtn');
 
     // VERSIÓN DEL CATÁLOGO: Sube este número (v19, v20...) cada vez que edites las emisoras aquí
-    const CATALOG_VERSION = 'sol_stations_v19';
+    const CATALOG_VERSION = 'sol_stations_v20';
 
     // Limpia versiones anteriores del almacenamiento local
     Object.keys(localStorage).forEach(key => {
@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Catálogo Oficial de Emisoras
     let stations = JSON.parse(localStorage.getItem(CATALOG_VERSION)) || [
         { 
-            name: "Olímpica Estéreo Barranquilla", 
+            name: "Olímpica Estéreo Barranquilla 92.1 FM", 
             category: "colombia", 
             genre: "General",
             url: "https://playerservices.streamtheworld.com/api/livestream-redirect/OLP_BARRANQUILLA_SC", 
@@ -83,6 +83,34 @@ document.addEventListener('DOMContentLoaded', () => {
             genre: "General",
             url: "https://playerservices.streamtheworld.com/api/livestream-redirect/LA_KALLE.mp3", 
             logo: "https://thumbnail.anii.io/co/120f8533-a122-11ef-8b9a-60ad4349a14f.webp" 
+        },
+         { 
+            name: "Radio Tiempo Barranquilla 96.1 FM", 
+            category: "colombia", 
+            genre: "General",
+            url: "https://radio.garden/api/ara/content/listen/bQueuUi0/channel.mp3?1721304580410", 
+            logo: "https://static-media.streema.com/media/cache/69/a8/69a8ef2eda05a23db7ce4fe3b461c337.jpg" 
+        },
+         { 
+            name: "Dj Mixes Club ", 
+            category: "EEUU", 
+            genre: "electronica",
+            url: "https://radio.djmixes.club/listen/djmixesclub/radio.mp3", 
+            logo: "https://djmixes.club/favicon.ico" 
+        },
+        { 
+            name: "80s 90s Super Pop Hits", 
+            category: "Australia", 
+            genre: "Pop",
+            url: "https://s4.myradiostream.com:7344/listen.mp3", 
+            logo: "https://cdn.mytuner.mobi/static/ctr/icons/App_192x192/au.png" 
+        },
+         { 
+            name: "Radio Pasion Cristiana", 
+            category: "colombia", 
+            genre: "General",
+            url: "https://stream.zeno.fm/ff5at146ctzuv", 
+            logo: "https://images.zeno.fm/8UJWid2yzuklyG4t46NxQ_RChwNKAhm95biVZf62Qnw/rs:fill:304:304/q:75/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYWd4emZucGxibTh0YzNSaGRITnlNZ3NTQ2tGMWRHaERiR2xsYm5RWWdJQ2dpNEtyMkFrTUN4SU9VM1JoZEdsdmJsQnliMlpwYkdVWWdJRGdoLUw3d0FnTW9nRUVlbVZ1YncvaW1hZ2UvP3U9MTY2MDg2NjQ0MDAwMA" 
         },
         { 
             name: "Himnos Cristianos Del Ayer", 
