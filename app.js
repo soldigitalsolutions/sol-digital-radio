@@ -44,6 +44,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const instrPanes = document.querySelectorAll('.device-instr-pane');
     const installAppBtn = document.getElementById('installAppBtn');
 
+    // Elementos de Sugerencias y Apoyo
+    const openSuggestModalBtn = document.getElementById('openSuggestModalBtn');
+    const suggestStationModal = document.getElementById('suggestStationModal');
+    const closeSuggestModalBtn = document.getElementById('closeSuggestModalBtn');
+
+    const openSupportModalBtn = document.getElementById('openSupportModalBtn');
+    const supportProjectModal = document.getElementById('supportProjectModal');
+    const closeSupportModalBtn = document.getElementById('closeSupportModalBtn');
+    const copyBrebKeyBtn = document.getElementById('copyBrebKeyBtn');
+    const brebKeyText = document.getElementById('brebKeyText');
+
     // VERSIÓN DEL CATÁLOGO: Sube este número (v19, v20...) cada vez que edites las emisoras aquí
     const CATALOG_VERSION = 'sol_stations_v20';
 
@@ -204,45 +215,155 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- VISUALIZADOR DE AUDIO (SIN INTERCEPTAR EL STREAM NATIVO) ---
+    // --- VISUALIZADOR ECUALIZADOR MULTIBANDA + PEAK HOLD + 3 PALETAS DINÁMICAS ---
     const canvas = document.getElementById('audioCanvas');
     const canvasCtx = canvas ? canvas.getContext('2d') : null;
+    const BAR_COUNT = 32;
+    const barLevels = new Array(BAR_COUNT).fill(0.06);
+    const peakLevels = new Array(BAR_COUNT).fill(0.06);
+    const barPhases = Array.from({ length: BAR_COUNT }, (_, i) => i * 0.73 + (i % 3) * 1.4);
+
+    // 3 paletas curadas: Tricolor Colombia -> Atardecer Neón -> Esmeralda Studio
+    const VISUALIZER_PALETTES = [
+        {
+            base: [252, 209, 22],   // Amarillo Colombia
+            mid: [37, 99, 235],     // Azul eléctrico
+            peak: [206, 17, 38],    // Rojo Colombia
+            glow: 'rgba(252, 209, 22, 0.55)'
+        },
+        {
+            base: [245, 158, 11],   // Ámbar cálido
+            mid: [234, 88, 12],     // Naranja vibrante
+            peak: [168, 85, 247],   // Violeta neón
+            glow: 'rgba(234, 88, 12, 0.55)'
+        },
+        {
+            base: [16, 185, 129],   // Verde esmeralda
+            mid: [56, 189, 248],    // Cian estudio
+            peak: [252, 209, 22],   // Dorado pico
+            glow: 'rgba(56, 189, 248, 0.55)'
+        }
+    ];
+
+    function lerpChannel(a, b, t) {
+        return Math.round(a + (b - a) * t);
+    }
+
+    function mixRgb(c1, c2, t) {
+        return `rgb(${lerpChannel(c1[0], c2[0], t)}, ${lerpChannel(c1[1], c2[1], t)}, ${lerpChannel(c1[2], c2[2], t)})`;
+    }
+
+    function getActivePalette(nowMs) {
+        const cycleDuration = 12000; // 12s por paleta
+        const fadeDuration = 2200;   // 2.2s de transición suave
+        const totalCycles = VISUALIZER_PALETTES.length;
+        const pos = (nowMs % (cycleDuration * totalCycles)) / cycleDuration;
+        const idx = Math.floor(pos);
+        const nextIdx = (idx + 1) % totalCycles;
+        const frac = pos - idx;
+        const fadeStart = 1 - (fadeDuration / cycleDuration);
+
+        if (frac <= fadeStart) {
+            const p = VISUALIZER_PALETTES[idx];
+            return {
+                base: `rgb(${p.base.join(',')})`,
+                mid: `rgb(${p.mid.join(',')})`,
+                peak: `rgb(${p.peak.join(',')})`,
+                glow: p.glow
+            };
+        }
+
+        const t = (frac - fadeStart) / (1 - fadeStart);
+        const p1 = VISUALIZER_PALETTES[idx];
+        const p2 = VISUALIZER_PALETTES[nextIdx];
+        return {
+            base: mixRgb(p1.base, p2.base, t),
+            mid: mixRgb(p1.mid, p2.mid, t),
+            peak: mixRgb(p1.peak, p2.peak, t),
+            glow: p2.glow
+        };
+    }
 
     function drawVisualizer() {
         if (!canvas || !canvasCtx) return;
-        canvas.width = canvas.offsetWidth;
-        canvas.height = canvas.offsetHeight;
-        
+        if (canvas.width !== canvas.offsetWidth) canvas.width = canvas.offsetWidth;
+        if (canvas.height !== canvas.offsetHeight) canvas.height = canvas.offsetHeight;
+
         const width = canvas.width;
         const height = canvas.height;
+        const now = Date.now();
         canvasCtx.clearRect(0, 0, width, height);
 
-        const barCount = 32;
-
         if (isPlaying) {
-            const barWidth = (width / barCount) * 1.8;
-            let x = 0;
+            const volFactor = Math.max(0.22, parseFloat(volumeSlider.value));
+            const palette = getActivePalette(now);
 
-            for (let i = 0; i < barCount; i++) {
-                let wave = Math.sin(Date.now() / 120 + (i * 0.45)) * 105 + 75;
-                let noise = Math.random() * 45;
-                let val = Math.min(255, Math.abs(wave + noise));
-                const barHeight = (val / 255) * height * 0.92;
-                
-                let gradient = canvasCtx.createLinearGradient(0, height, 0, 0);
-                gradient.addColorStop(0, '#FCD116');
-                gradient.addColorStop(0.5, '#38bdf8');
-                gradient.addColorStop(1, '#a855f7');
+            // Cadencia tipo voz / música (alterna frases y golpes de ritmo)
+            const speechEnvelope = 0.55 + 0.45 * Math.sin(now / 410) * Math.cos(now / 175);
+            const bassBeat = Math.pow((Math.sin(now / 155) + 1) / 2, 2.2);
+
+            const totalGap = 3 * (BAR_COUNT - 1);
+            const barWidth = Math.max(3, (width - 16 - totalGap) / BAR_COUNT);
+            let x = 8;
+
+            for (let i = 0; i < BAR_COUNT; i++) {
+                const ratio = i / (BAR_COUNT - 1);
+                let target;
+
+                if (ratio < 0.28) {
+                    // Banda izquierda: Graves / Bombo
+                    const subWave = (Math.sin(now / 130 + barPhases[i]) + 1) / 2;
+                    target = (0.35 + 0.65 * bassBeat * subWave) * volFactor;
+                } else if (ratio < 0.72) {
+                    // Banda central: Voces y melodía (picos irregulares)
+                    const vocalFast = (Math.sin(now / 85 + barPhases[i] * 1.7) + 1) / 2;
+                    const jitter = Math.random() * 0.32;
+                    target = (0.18 + 0.78 * speechEnvelope * vocalFast + jitter * speechEnvelope) * volFactor;
+                } else {
+                    // Banda derecha: Agudos / Brillos
+                    const trebleSpark = Math.pow((Math.cos(now / 65 + barPhases[i] * 2.3) + 1) / 2, 1.8);
+                    target = (0.1 + 0.62 * trebleSpark + Math.random() * 0.22) * volFactor;
+                }
+
+                target = Math.min(0.96, Math.max(0.08, target));
+
+                // Subida rápida, caída con gravedad realista
+                if (target > barLevels[i]) {
+                    barLevels[i] += (target - barLevels[i]) * 0.55;
+                } else {
+                    barLevels[i] = Math.max(target, barLevels[i] - 0.035);
+                }
+
+                // Pico flotante (Peak Hold)
+                if (barLevels[i] >= peakLevels[i]) {
+                    peakLevels[i] = barLevels[i];
+                } else {
+                    peakLevels[i] = Math.max(barLevels[i], peakLevels[i] - 0.012);
+                }
+
+                const barHeight = barLevels[i] * (height - 10);
+                const yTop = height - 4 - barHeight;
+
+                const gradient = canvasCtx.createLinearGradient(0, height - 4, 0, 4);
+                gradient.addColorStop(0, palette.base);
+                gradient.addColorStop(0.62, palette.mid);
+                gradient.addColorStop(1, palette.peak);
 
                 canvasCtx.fillStyle = gradient;
-                canvasCtx.shadowBlur = 12;
-                canvasCtx.shadowColor = '#FCD116';
-                canvasCtx.fillRect(x, height - barHeight, barWidth - 2, barHeight);
+                canvasCtx.shadowBlur = 8;
+                canvasCtx.shadowColor = palette.glow;
+                canvasCtx.fillRect(x, yTop, barWidth, barHeight);
 
-                x += barWidth + 2;
+                // Dibujar indicador Peak Hold encima de la barra
+                const peakY = Math.max(3, height - 4 - peakLevels[i] * (height - 10) - 3);
+                canvasCtx.fillStyle = palette.peak;
+                canvasCtx.shadowBlur = 4;
+                canvasCtx.fillRect(x, peakY, barWidth, 2);
+
+                x += barWidth + 3;
             }
         } else if (isConnecting) {
-            const pulse = (Math.sin(Date.now() / 220) + 1) / 2;
+            const pulse = (Math.sin(now / 220) + 1) / 2;
             
             canvasCtx.fillStyle = `rgba(56, 189, 248, ${0.12 + pulse * 0.2})`;
             canvasCtx.shadowBlur = 0;
@@ -256,9 +377,20 @@ document.addEventListener('DOMContentLoaded', () => {
             canvasCtx.shadowColor = "rgba(252, 209, 22, 0.35)";
             canvasCtx.fillText("Estableciendo conexión...", width / 2, height / 2);
         } else {
-            canvasCtx.fillStyle = '#2a3b5c';
+            // Modo Standby elegante: dial base con escáner dorado suave
+            canvasCtx.fillStyle = 'rgba(42, 59, 92, 0.65)';
             canvasCtx.shadowBlur = 0;
-            canvasCtx.fillRect(0, height / 2 - 1, width, 2);
+            canvasCtx.fillRect(12, height / 2 - 1, width - 24, 2);
+
+            const scanNorm = (Math.sin(now / 950) + 1) / 2;
+            const scanX = 16 + scanNorm * (width - 32);
+            const scanGrad = canvasCtx.createRadialGradient(scanX, height / 2, 1, scanX, height / 2, 46);
+            scanGrad.addColorStop(0, 'rgba(252, 209, 22, 0.9)');
+            scanGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.35)');
+            scanGrad.addColorStop(1, 'rgba(252, 209, 22, 0)');
+
+            canvasCtx.fillStyle = scanGrad;
+            canvasCtx.fillRect(scanX - 46, height / 2 - 2, 92, 4);
         }
         requestAnimationFrame(drawVisualizer);
     }
@@ -290,6 +422,46 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('appinstalled', () => {
         if (installAppBtn) installAppBtn.classList.add('hidden');
     });
+
+    // --- MODALES DE SUGERENCIAS Y APOYO ---
+    if (openSuggestModalBtn && suggestStationModal) {
+        openSuggestModalBtn.addEventListener('click', () => {
+            suggestStationModal.classList.remove('hidden');
+        });
+    }
+    if (closeSuggestModalBtn && suggestStationModal) {
+        closeSuggestModalBtn.addEventListener('click', () => {
+            suggestStationModal.classList.add('hidden');
+        });
+    }
+
+    if (openSupportModalBtn && supportProjectModal) {
+        openSupportModalBtn.addEventListener('click', () => {
+            supportProjectModal.classList.remove('hidden');
+        });
+    }
+    if (closeSupportModalBtn && supportProjectModal) {
+        closeSupportModalBtn.addEventListener('click', () => {
+            supportProjectModal.classList.add('hidden');
+        });
+    }
+
+    if (copyBrebKeyBtn && brebKeyText) {
+        copyBrebKeyBtn.addEventListener('click', async () => {
+            const keyVal = brebKeyText.textContent.trim();
+            try {
+                await navigator.clipboard.writeText(keyVal);
+                copyBrebKeyBtn.classList.add('copied');
+                copyBrebKeyBtn.innerHTML = '<i class="fa-solid fa-check"></i> ¡Copiada!';
+                setTimeout(() => {
+                    copyBrebKeyBtn.classList.remove('copied');
+                    copyBrebKeyBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copiar llave';
+                }, 2500);
+            } catch (err) {
+                alert(`Llave Bre-B / Nequi: ${keyVal}`);
+            }
+        });
+    }
 
     // --- LÓGICA DEL CENTRO DE AYUDA ---
     if (openHelpModalBtn) {
