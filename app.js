@@ -142,6 +142,8 @@ document.addEventListener('DOMContentLoaded', () => {
             'argentina': '🇦🇷 Argentina',
             'estados unidos': '🇺🇸 EE. UU.',
             'usa': '🇺🇸 EE. UU.',
+            'eeuu': '🇺🇸 EE. UU.',
+            'australia': '🇦🇺 Australia',
             'venezuela': '🇻🇪 Venezuela',
             'peru': '🇵🇪 Perú',
             'perú': '🇵🇪 Perú',
@@ -632,7 +634,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function stopPlayback() {
-        // Pausa sin borrar audioStream.src para que Android conserve la notificación en pausa
         isManualStop = true;
         isConnecting = false;
         isPlaying = false;
@@ -671,14 +672,12 @@ document.addEventListener('DOMContentLoaded', () => {
         offCanvas.height = 600;
         const ctx = offCanvas.getContext('2d');
 
-        // 1. Fondo azul marino profundo
         const bgGrad = ctx.createRadialGradient(470, 265, 50, 440, 300, 540);
         bgGrad.addColorStop(0, '#162440');
         bgGrad.addColorStop(1, '#080e1c');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, 800, 600);
 
-        // 2. Soles decorativos y rayos dorados
         function drawSunMotif(cx, cy, radius, rayLen, rays) {
             ctx.save();
             ctx.translate(cx, cy);
@@ -715,10 +714,8 @@ document.addEventListener('DOMContentLoaded', () => {
         drawSunMotif(800, 520, 66, 50, 24);
         drawSunMotif(470, 265, 114, 70, 32);
 
-        // Desplazamos el receptor a la derecha para dar aire al texto que Android pone a la izquierda
         const ox = 82;
 
-        // 3. Antena metálica telescópica superior
         ctx.save();
         const antGrad = ctx.createLinearGradient(230 + ox, 82, 540 + ox, 155);
         antGrad.addColorStop(0, '#f8fafc');
@@ -738,7 +735,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fill();
         ctx.restore();
 
-        // 4. Perilla lateral derecha de sintonía
         const dialGrad = ctx.createLinearGradient(640 + ox, 215, 675 + ox, 290);
         dialGrad.addColorStop(0, '#d4af37');
         dialGrad.addColorStop(0.5, '#785a28');
@@ -755,7 +751,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.stroke();
         }
 
-        // 5. Cuerpo principal del receptor
         ctx.save();
         ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
         ctx.shadowBlur = 24;
@@ -782,7 +777,6 @@ document.addEventListener('DOMContentLoaded', () => {
         drawRoundRectPath(ctx, 174 + ox, 192, 452, 236, 14);
         ctx.fill();
 
-        // 6. Botones superiores: POWER, FM, AM, SCAN
         const topLabels = ['POWER', 'FM', 'AM', 'SCAN'];
         topLabels.forEach((lbl, idx) => {
             const bx = 456 + ox + idx * 42;
@@ -800,7 +794,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.stroke();
         });
 
-        // 7. Ventana izquierda para la portada de la emisora
         const winX = 188 + ox, winY = 206, winW = 248, winH = 208;
         ctx.fillStyle = '#090d16';
         drawRoundRectPath(ctx, winX, winY, winW, winH, 12);
@@ -845,7 +838,6 @@ document.addEventListener('DOMContentLoaded', () => {
         drawRoundRectPath(ctx, winX, winY, winW, winH, 12);
         ctx.stroke();
 
-        // 8. Pantalla digital naranja a la derecha (Número FM/MHz o "ON AIR")
         const scrX = 450 + ox, scrY = 206, scrW = 162, scrH = 74;
         const scrGrad = ctx.createLinearGradient(scrX, scrY, scrX, scrY + scrH);
         scrGrad.addColorStop(0, '#ff8c00');
@@ -877,7 +869,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.fillText('ON AIR', scrX + scrW / 2, scrY + 50);
         }
 
-        // 9. Bloque PRESET TUNING (1-5 + SLEEP arriba, 6-10 + SAVE abajo)
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 9px sans-serif';
         ctx.textAlign = 'center';
@@ -909,7 +900,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.fillText(txt, px + btnW / 2, py + 10);
         });
 
-        // 10. Perillas inferiores (VOL y TONE)
         function drawKnob(kx, ky, label) {
             ctx.fillStyle = '#1e293b';
             ctx.beginPath();
@@ -936,7 +926,6 @@ document.addEventListener('DOMContentLoaded', () => {
         drawKnob(488 + ox, 375, 'VOL');
         drawKnob(574 + ox, 375, 'TONE');
 
-        // 11. Degradado oscuro suave a la izquierda para que el texto de Android resalte sin tapar el arte
         const leftScrim = ctx.createLinearGradient(0, 0, 310, 0);
         leftScrim.addColorStop(0, 'rgba(7, 13, 25, 0.88)');
         leftScrim.addColorStop(0.65, 'rgba(7, 13, 25, 0.45)');
@@ -944,7 +933,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fillStyle = leftScrim;
         ctx.fillRect(0, 0, 310, 520);
 
-        // 12. Pie de página inferior: Sol Digital Radio - Rocola Digital
         ctx.fillStyle = '#070d19';
         ctx.fillRect(0, 520, 800, 80);
 
@@ -965,13 +953,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- CONTROLES EN SEGUNDO PLANO (NOTIFICACIONES / PANTALLA DE BLOQUEO) ---
     let artworkRenderToken = 0;
+    let lastCachedArtwork = null;
+    let lastCachedStationUrl = null;
+    let showVolumeInBanner = false;
+    let volumeBannerTimer = null;
+
+    function getVolumePercent() {
+        return Math.round(parseFloat(volumeSlider.value) * 100);
+    }
 
     function applyMediaSessionMetadata(station, artworkSrc) {
         if (!('mediaSession' in navigator)) return;
 
+        const artistLabel = showVolumeInBanner
+            ? `Volumen: ${getVolumePercent()}% • Sol Digital Radio`
+            : 'Sol Digital Radio - Rocola Digital';
+
         navigator.mediaSession.metadata = new MediaMetadata({
             title: station.name,
-            artist: 'Sol Digital Radio - Rocola Digital',
+            artist: artistLabel,
             album: 'Sol Digital Radio',
             artwork: [
                 { src: artworkSrc, sizes: '800x600', type: 'image/png' }
@@ -987,9 +987,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const station = stations[activeStationIndex];
         if (!station) return;
 
+        if (lastCachedStationUrl === station.url && lastCachedArtwork) {
+            applyMediaSessionMetadata(station, lastCachedArtwork);
+            return;
+        }
+
         const currentToken = ++artworkRenderToken;
 
         const initialArtwork = buildBrandedRadioArtwork(station, null);
+        lastCachedStationUrl = station.url;
+        lastCachedArtwork = initialArtwork;
         applyMediaSessionMetadata(station, initialArtwork);
 
         if (station.logo) {
@@ -999,6 +1006,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (currentToken !== artworkRenderToken) return;
                 try {
                     const composedArtwork = buildBrandedRadioArtwork(station, img);
+                    lastCachedStationUrl = station.url;
+                    lastCachedArtwork = composedArtwork;
                     applyMediaSessionMetadata(station, composedArtwork);
                 } catch (e) {
                     // Mantiene el diseño base si hay restricción CORS
@@ -1006,6 +1015,22 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             img.src = station.logo;
         }
+    }
+
+    function adjustVolumeFromNotification(delta) {
+        const currentVol = parseFloat(volumeSlider.value);
+        const nextVol = Math.min(1, Math.max(0, +(currentVol + delta).toFixed(2)));
+        volumeSlider.value = nextVol;
+        audioStream.volume = nextVol;
+
+        showVolumeInBanner = true;
+        updateMediaSession();
+
+        if (volumeBannerTimer) clearTimeout(volumeBannerTimer);
+        volumeBannerTimer = setTimeout(() => {
+            showVolumeInBanner = false;
+            updateMediaSession();
+        }, 3500);
     }
 
     if ('mediaSession' in navigator) {
@@ -1036,6 +1061,18 @@ document.addEventListener('DOMContentLoaded', () => {
             updateActiveStation();
             startPlayback();
         });
+
+        // Botones extra del banner multimedia en Android: bajar / subir volumen (-15% / +15%)
+        try {
+            navigator.mediaSession.setActionHandler('seekbackward', () => {
+                adjustVolumeFromNotification(-0.15);
+            });
+            navigator.mediaSession.setActionHandler('seekforward', () => {
+                adjustVolumeFromNotification(0.15);
+            });
+        } catch (e) {
+            // Navegadores que no soporten acciones extra en streams en vivo
+        }
     }
 
     volumeSlider.addEventListener('input', (e) => {
