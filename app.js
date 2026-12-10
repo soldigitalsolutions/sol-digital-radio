@@ -19,22 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const shareAppBtn = document.getElementById('shareAppBtn');
     const shareAppBtnInternal = document.getElementById('shareAppBtnInternal');
-    const openAdminModalBtn = document.getElementById('openAdminModalBtn');
-    const adminPasswordModal = document.getElementById('adminPasswordModal');
-    const adminPasswordInput = document.getElementById('adminPasswordInput');
-    const submitPasswordBtn = document.getElementById('submitPasswordBtn');
-    const cancelPasswordBtn = document.getElementById('cancelPasswordBtn');
-    
-    const adminDashboardModal = document.getElementById('adminDashboardModal');
-    const closeDashboardBtn = document.getElementById('closeDashboardBtn');
-    const downloadIndexBtn = document.getElementById('downloadIndexBtn');
-    const addStationBtn = document.getElementById('addStationBtn');
-    const inputStationName = document.getElementById('inputStationName');
-    const inputStationCategory = document.getElementById('inputStationCategory');
-    const inputStationGenre = document.getElementById('inputStationGenre');
-    const inputStreamUrl = document.getElementById('inputStreamUrl');
-    const inputStationLogo = document.getElementById('inputStationLogo');
-    const adminStationsList = document.getElementById('adminStationsList');
+    const suggestBtnInternal = document.getElementById('suggestBtnInternal');
+    const supportBtnInternal = document.getElementById('supportBtnInternal');
 
     // Elementos del Centro de Ayuda e Instalación
     const openHelpModalBtn = document.getElementById('openHelpModalBtn');
@@ -55,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const copyBrebKeyBtn = document.getElementById('copyBrebKeyBtn');
     const brebKeyText = document.getElementById('brebKeyText');
 
-    // VERSIÓN DEL CATÁLOGO: Sube este número (v19, v20...) cada vez que edites las emisoras aquí
+    // VERSIÓN DEL CATÁLOGO: Sube este número (v20, v21...) cada vez que edites las emisoras aquí
     const CATALOG_VERSION = 'sol_stations_v20';
 
     // Limpia versiones anteriores del almacenamiento local
@@ -298,7 +284,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const volFactor = Math.max(0.22, parseFloat(volumeSlider.value));
             const palette = getActivePalette(now);
 
-            // Cadencia tipo voz / música (alterna frases y golpes de ritmo)
             const speechEnvelope = 0.55 + 0.45 * Math.sin(now / 410) * Math.cos(now / 175);
             const bassBeat = Math.pow((Math.sin(now / 155) + 1) / 2, 2.2);
 
@@ -311,30 +296,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 let target;
 
                 if (ratio < 0.28) {
-                    // Banda izquierda: Graves / Bombo
                     const subWave = (Math.sin(now / 130 + barPhases[i]) + 1) / 2;
                     target = (0.35 + 0.65 * bassBeat * subWave) * volFactor;
                 } else if (ratio < 0.72) {
-                    // Banda central: Voces y melodía (picos irregulares)
                     const vocalFast = (Math.sin(now / 85 + barPhases[i] * 1.7) + 1) / 2;
                     const jitter = Math.random() * 0.32;
                     target = (0.18 + 0.78 * speechEnvelope * vocalFast + jitter * speechEnvelope) * volFactor;
                 } else {
-                    // Banda derecha: Agudos / Brillos
                     const trebleSpark = Math.pow((Math.cos(now / 65 + barPhases[i] * 2.3) + 1) / 2, 1.8);
                     target = (0.1 + 0.62 * trebleSpark + Math.random() * 0.22) * volFactor;
                 }
 
                 target = Math.min(0.96, Math.max(0.08, target));
 
-                // Subida rápida, caída con gravedad realista
                 if (target > barLevels[i]) {
                     barLevels[i] += (target - barLevels[i]) * 0.55;
                 } else {
                     barLevels[i] = Math.max(target, barLevels[i] - 0.035);
                 }
 
-                // Pico flotante (Peak Hold)
                 if (barLevels[i] >= peakLevels[i]) {
                     peakLevels[i] = barLevels[i];
                 } else {
@@ -354,7 +334,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 canvasCtx.shadowColor = palette.glow;
                 canvasCtx.fillRect(x, yTop, barWidth, barHeight);
 
-                // Dibujar indicador Peak Hold encima de la barra
                 const peakY = Math.max(3, height - 4 - peakLevels[i] * (height - 10) - 3);
                 canvasCtx.fillStyle = palette.peak;
                 canvasCtx.shadowBlur = 4;
@@ -377,7 +356,6 @@ document.addEventListener('DOMContentLoaded', () => {
             canvasCtx.shadowColor = "rgba(252, 209, 22, 0.35)";
             canvasCtx.fillText("Estableciendo conexión...", width / 2, height / 2);
         } else {
-            // Modo Standby elegante: dial base con escáner dorado suave
             canvasCtx.fillStyle = 'rgba(42, 59, 92, 0.65)';
             canvasCtx.shadowBlur = 0;
             canvasCtx.fillRect(12, height / 2 - 1, width - 24, 2);
@@ -424,22 +402,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // --- MODALES DE SUGERENCIAS Y APOYO ---
-    if (openSuggestModalBtn && suggestStationModal) {
-        openSuggestModalBtn.addEventListener('click', () => {
-            suggestStationModal.classList.remove('hidden');
-        });
+    function openSuggestModal() {
+        if (helpDashboardModal) helpDashboardModal.classList.add('hidden');
+        if (suggestStationModal) suggestStationModal.classList.remove('hidden');
     }
+
+    function openSupportModal() {
+        if (helpDashboardModal) helpDashboardModal.classList.add('hidden');
+        if (supportProjectModal) supportProjectModal.classList.remove('hidden');
+    }
+
+    if (openSuggestModalBtn) openSuggestModalBtn.addEventListener('click', openSuggestModal);
+    if (suggestBtnInternal) suggestBtnInternal.addEventListener('click', openSuggestModal);
+
     if (closeSuggestModalBtn && suggestStationModal) {
         closeSuggestModalBtn.addEventListener('click', () => {
             suggestStationModal.classList.add('hidden');
         });
     }
 
-    if (openSupportModalBtn && supportProjectModal) {
-        openSupportModalBtn.addEventListener('click', () => {
-            supportProjectModal.classList.remove('hidden');
-        });
-    }
+    if (openSupportModalBtn) openSupportModalBtn.addEventListener('click', openSupportModal);
+    if (supportBtnInternal) supportBtnInternal.addEventListener('click', openSupportModal);
+
     if (closeSupportModalBtn && supportProjectModal) {
         closeSupportModalBtn.addEventListener('click', () => {
             supportProjectModal.classList.add('hidden');
@@ -458,7 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     copyBrebKeyBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copiar llave';
                 }, 2500);
             } catch (err) {
-                alert(`Llave Bre-B / Nequi: ${keyVal}`);
+                alert(`Llave Bre-B: ${keyVal}`);
             }
         });
     }
@@ -553,157 +537,6 @@ document.addEventListener('DOMContentLoaded', () => {
         renderCatalog();
         updateMediaSession();
     }
-
-    function renderAdminList() {
-        adminStationsList.innerHTML = '';
-        stations.forEach((station, index) => {
-            const row = document.createElement('div');
-            row.className = 'admin-station-row';
-            row.innerHTML = `
-                <div class="admin-station-row-top">
-                    <span class="admin-station-name">ID: ${index + 1} - ${station.name}</span>
-                    <button class="btn-danger delete-btn" data-index="${index}"><i class="fa-solid fa-trash"></i></button>
-                </div>
-                <div class="form-group" style="margin-bottom:4px;">
-                    <label>Nombre</label>
-                    <input type="text" class="edit-name" data-index="${index}" value="${station.name}">
-                </div>
-                <div class="admin-station-inputs">
-                    <div class="form-group" style="margin-bottom:4px;">
-                        <label>País / Nacionalidad</label>
-                        <input type="text" class="edit-cat" list="countriesList" data-index="${index}" value="${station.category || ''}">
-                    </div>
-                    <div class="form-group" style="margin-bottom:4px;">
-                        <label>Género</label>
-                        <input type="text" class="edit-genre" data-index="${index}" value="${station.genre || ''}">
-                    </div>
-                </div>
-                <div class="form-group" style="margin-bottom:4px;">
-                    <label>Enlace Stream URL</label>
-                    <input type="url" class="edit-url" data-index="${index}" value="${station.url}">
-                </div>
-                <div class="form-group" style="margin-bottom:4px;">
-                    <label>Portada URL</label>
-                    <input type="url" class="edit-logo" data-index="${index}" value="${station.logo || ''}">
-                </div>
-                <button class="btn-primary save-station-btn" data-index="${index}"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
-            `;
-            adminStationsList.appendChild(row);
-        });
-
-        adminStationsList.querySelectorAll('.save-station-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const idx = e.currentTarget.getAttribute('data-index');
-                stations[idx].name = adminStationsList.querySelector(`.edit-name[data-index="${idx}"]`).value.trim();
-                stations[idx].category = adminStationsList.querySelector(`.edit-cat[data-index="${idx}"]`).value.trim().toLowerCase() || 'colombia';
-                stations[idx].genre = adminStationsList.querySelector(`.edit-genre[data-index="${idx}"]`).value.trim();
-                stations[idx].url = adminStationsList.querySelector(`.edit-url[data-index="${idx}"]`).value.trim();
-                stations[idx].logo = adminStationsList.querySelector(`.edit-logo[data-index="${idx}"]`).value.trim();
-
-                localStorage.setItem(CATALOG_VERSION, JSON.stringify(stations));
-                renderTabs();
-                renderCatalog();
-                updateActiveStation();
-                alert('¡Radio actualizada con éxito!');
-            });
-        });
-
-        adminStationsList.querySelectorAll('.delete-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const idx = e.currentTarget.getAttribute('data-index');
-                if (confirm(`¿Eliminar la radio "${stations[idx].name}"?`)) {
-                    stations.splice(idx, 1);
-                    if (activeStationIndex >= stations.length) {
-                        activeStationIndex = Math.max(0, stations.length - 1);
-                    }
-                    localStorage.setItem(CATALOG_VERSION, JSON.stringify(stations));
-                    renderTabs();
-                    renderCatalog();
-                    updateActiveStation();
-                    renderAdminList();
-                }
-            });
-        });
-    }
-
-    openAdminModalBtn.addEventListener('click', () => {
-        adminPasswordInput.value = '';
-        adminPasswordModal.classList.remove('hidden');
-    });
-
-    cancelPasswordBtn.addEventListener('click', () => {
-        adminPasswordModal.classList.add('hidden');
-    });
-
-    submitPasswordBtn.addEventListener('click', () => {
-        if (adminPasswordInput.value === 'Solradio2026.') {
-            adminPasswordModal.classList.add('hidden');
-            renderAdminList();
-            adminDashboardModal.classList.remove('hidden');
-        } else {
-            alert('Contraseña incorrecta.');
-        }
-    });
-
-    closeDashboardBtn.addEventListener('click', () => {
-        adminDashboardModal.classList.add('hidden');
-    });
-
-    downloadIndexBtn.addEventListener('click', () => {
-        adminDashboardModal.classList.add('hidden');
-        adminPasswordModal.classList.add('hidden');
-        adminStationsList.innerHTML = ''; 
-
-        const htmlContent = document.documentElement.outerHTML;
-        renderAdminList();
-
-        const blob = new Blob([htmlContent], { type: 'text/html' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'index.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        alert('¡Archivo index.html descargado limpio y listo para GitHub!');
-    });
-
-    addStationBtn.addEventListener('click', () => {
-        const name = inputStationName.value.trim();
-        const category = inputStationCategory.value.trim().toLowerCase() || 'colombia';
-        const genre = inputStationGenre.value.trim();
-        const url = inputStreamUrl.value.trim();
-        const logo = inputStationLogo.value.trim();
-
-        if (!name || !url) {
-            alert('Por favor completa al menos el nombre y la URL del stream.');
-            return;
-        }
-
-        stations.push({
-            name,
-            category,
-            genre: genre || 'General',
-            url,
-            logo: logo || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop&q=80'
-        });
-
-        localStorage.setItem(CATALOG_VERSION, JSON.stringify(stations));
-        activeStationIndex = stations.length - 1;
-        
-        inputStationName.value = '';
-        inputStationCategory.value = '';
-        inputStationGenre.value = '';
-        inputStreamUrl.value = '';
-        inputStationLogo.value = '';
-
-        renderTabs();
-        renderCatalog();
-        updateActiveStation();
-        renderAdminList();
-        alert('¡Radio agregada con éxito!');
-    });
 
     playPauseBtn.addEventListener('click', () => {
         if (!isPlaying && !isConnecting) {
