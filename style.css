@@ -24,19 +24,159 @@
 body {
     background-color: var(--bg-color);
     background-image: 
-        radial-gradient(circle at 50% 20%, rgba(26, 38, 61, 0.6) 0%, rgba(11, 15, 25, 0.95) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ctext x='20' y='50' font-size='22' opacity='0.03' fill='%23FCD116'%3E♫%3C/text%3E%3Ctext x='75' y='95' font-size='24' opacity='0.03' fill='%23003893'%3E♩%3C/text%3E%3C/svg%3E");
+        radial-gradient(circle at 50% 25%, rgba(26, 38, 61, 0.55) 0%, rgba(7, 10, 18, 0.96) 100%);
     color: var(--text-primary);
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 15px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* --- FONDO TIPOGRÁFICO CON REFLEJO DORADO ANIMADO --- */
+.brand-wallpaper-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='150' viewBox='0 0 340 150'%3E%3Cg transform='rotate(-16 170 75)'%3E%3Ctext x='15' y='52' font-family='Georgia, serif' font-weight='700' font-size='21' letter-spacing='1.5' fill='%23FCD116' fill-opacity='0.065'%3ESol Digital Radio%3C/text%3E%3Ctext x='95' y='118' font-family='Georgia, serif' font-weight='700' font-size='21' letter-spacing='1.5' fill='%23ffffff' fill-opacity='0.04'%3ESol Digital Radio%3C/text%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat;
+}
+
+.brand-wallpaper-layer::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 45%;
+    height: 200%;
+    background: linear-gradient(
+        90deg,
+        rgba(252, 209, 22, 0) 0%,
+        rgba(252, 209, 22, 0.04) 35%,
+        rgba(253, 224, 71, 0.13) 50%,
+        rgba(252, 209, 22, 0.04) 65%,
+        rgba(252, 209, 22, 0) 100%
+    );
+    transform: rotate(22deg);
+    animation: goldenSheenSweep 9s ease-in-out infinite;
+}
+
+@keyframes goldenSheenSweep {
+    0% { left: -65%; }
+    45% { left: 125%; }
+    100% { left: 125%; }
+}
+
+/* --- GABINETE PRINCIPAL Y DETALLES DE RADIO EN PC --- */
+.radio-chassis-wrapper {
+    width: 100%;
+    max-width: 1100px;
+    position: relative;
+    z-index: 1;
+}
+
+.radio-antenna-deco,
+.radio-side-dial,
+.radio-feet-deco {
+    display: none;
+}
+
+@media (min-width: 769px) {
+    .radio-chassis-wrapper {
+        margin-top: 22px;
+        margin-bottom: 14px;
+    }
+
+    /* Antena telescópica sutil arriba a la izquierda en PC */
+    .radio-antenna-deco {
+        display: block;
+        position: absolute;
+        top: -22px;
+        left: 68px;
+        width: 240px;
+        height: 24px;
+        pointer-events: none;
+        z-index: 2;
+    }
+    .radio-antenna-deco::before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 220px;
+        height: 4px;
+        background: linear-gradient(90deg, #94a3b8 0%, #f8fafc 50%, #64748b 100%);
+        border-radius: 4px;
+        transform-origin: left bottom;
+        transform: rotate(-5.5deg);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+    .radio-antenna-deco::after {
+        content: "";
+        position: absolute;
+        top: 1px;
+        left: 215px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, #ffffff, #94a3b8);
+        border: 1px solid #d4af37;
+    }
+
+    /* Perilla lateral derecha en PC */
+    .radio-side-dial {
+        display: block;
+        position: absolute;
+        right: -10px;
+        top: 125px;
+        width: 10px;
+        height: 68px;
+        border-radius: 0 8px 8px 0;
+        background: repeating-linear-gradient(
+            180deg,
+            #d4af37 0px,
+            #d4af37 4px,
+            #785a28 4px,
+            #785a28 8px
+        );
+        border: 1px solid #fde047;
+        border-left: none;
+        box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.6);
+        z-index: 2;
+    }
+
+    /* Patas de consola en la base en PC */
+    .radio-feet-deco {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 70px;
+        margin-top: -2px;
+    }
+    .radio-feet-deco span {
+        width: 58px;
+        height: 10px;
+        background: linear-gradient(180deg, #1e293b 0%, #070a12 100%);
+        border: 1px solid rgba(252, 209, 22, 0.35);
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .jukebox-cabinet {
+        border: 2px solid rgba(252, 209, 22, 0.32);
+        box-shadow:
+            0 25px 60px rgba(0, 0, 0, 0.85),
+            0 0 30px rgba(252, 209, 22, 0.06),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
 }
 
 .jukebox-cabinet {
     width: 100%;
-    max-width: 1100px;
     background-color: var(--cabinet-bg);
     border: 2px solid var(--border-color);
     border-radius: 24px;
@@ -366,7 +506,6 @@ body {
 .station-card-item:hover { border-color: var(--colombia-yellow); transform: translateY(-2px); }
 .station-card-item.active { border-color: var(--colombia-yellow); background: linear-gradient(145deg, #1e293b, #131c2e); box-shadow: 0 0 10px var(--accent-glow); }
 
-/* Ajuste automático de logotipos en tarjetas para que nunca se corten */
 .station-card-thumb {
     width: 58px;
     height: 58px;
@@ -400,7 +539,6 @@ body {
     gap: 8px;
 }
 
-/* Botón de Instalación Automática */
 .install-app-btn-global {
     width: 100%;
     max-width: 380px;
@@ -422,7 +560,6 @@ body {
 .install-app-btn-global:hover { transform: scale(1.02); }
 .install-app-btn-global.hidden { display: none; }
 
-/* Botón de Compartir App */
 .share-app-btn-global {
     width: 100%;
     max-width: 380px;
@@ -458,11 +595,11 @@ body {
 }
 .hidden-admin-trigger-global:hover { opacity: 1; color: var(--colombia-yellow); }
 
-/* --- BOTÓN FLOTANTE DE AYUDA (ESQUINA INFERIOR DERECHA) --- */
+/* --- BOTÓN FLOTANTE DE AYUDA --- */
 .floating-help-pill {
     position: fixed;
-    bottom: 22px;
-    right: 22px;
+    bottom: 20px;
+    right: 20px;
     background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
     color: #ffffff;
     border: 2px solid rgba(255, 255, 255, 0.2);
@@ -563,7 +700,7 @@ body {
 .admin-station-name { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
 .admin-station-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
-/* --- ESTILOS DEL MODAL DE AYUDA (CLARO, LIMPIO Y LEGIBLE) --- */
+/* --- ESTILOS DEL MODAL DE AYUDA --- */
 .admin-dashboard-container.help-dash-style {
     background: #fffaf5;
     color: #1f2937;
@@ -726,8 +863,15 @@ body {
 .stripe.blue { background-color: var(--colombia-blue); }
 .stripe.red { background-color: var(--colombia-red); }
 
-.cabinet-footer { padding: 12px 20px; background: #070a12; text-align: center; border-top: 1px solid var(--border-color); }
+.cabinet-footer { padding: 14px 20px; background: #070a12; text-align: center; border-top: 1px solid var(--border-color); }
 .brand-signature { font-size: 0.8rem; font-weight: 600; color: var(--colombia-yellow); }
 .brand-signature .by-text { color: var(--text-secondary); font-weight: 400; }
 .brand-signature .epamar-text { font-style: italic; color: #f8fafc; font-weight: 700; }
 .copyright { font-size: 0.65rem; color: var(--text-secondary); margin-top: 2px; }
+
+/* Despeja la firma en móvil para que el botón flotante de Ayuda no la tape */
+@media (max-width: 768px) {
+    .cabinet-footer {
+        padding-bottom: 72px;
+    }
+}
