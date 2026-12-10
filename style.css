@@ -90,7 +90,7 @@ body {
         margin-bottom: 14px;
     }
 
-    /* Asa superior centrada tipo radio portátil (reemplaza la antena) */
+    /* Asa superior centrada tipo radio portátil */
     .radio-antenna-deco {
         display: block;
         position: absolute;
@@ -109,7 +109,6 @@ body {
             0 -6px 18px rgba(0, 0, 0, 0.65),
             inset 0 2px 3px rgba(255, 255, 255, 0.18);
     }
-    /* Hueco interior del asa para agarrar */
     .radio-antenna-deco::before {
         content: "";
         position: absolute;
@@ -123,7 +122,6 @@ body {
         border-radius: 8px 8px 0 0;
         box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.85);
     }
-    /* Placa metálica dorada central en el asa */
     .radio-antenna-deco::after {
         content: "";
         position: absolute;
@@ -476,7 +474,7 @@ body {
 /* --- VISUALIZADOR GRÁFICO DE SONIDO (CANVAS EN VIVO) --- */
 .audio-visualizer-container {
     width: 100%;
-    height: 48px;
+    height: 52px;
     background: var(--screen-bg);
     border: 1px solid var(--border-color);
     border-radius: 12px;
@@ -540,13 +538,22 @@ body {
 
 /* --- BARRA GLOBAL INFERIOR --- */
 .cabinet-global-actions-bar {
-    padding: 14px 25px;
+    padding: 16px 25px;
     background: linear-gradient(180deg, #131c2e 0%, #0b0f19 100%);
     border-top: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+}
+
+.community-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 680px;
 }
 
 .install-app-btn-global {
@@ -571,15 +578,15 @@ body {
 .install-app-btn-global.hidden { display: none; }
 
 .share-app-btn-global {
-    width: 100%;
-    max-width: 380px;
+    flex: 1 1 200px;
+    max-width: 320px;
     background: linear-gradient(135deg, #f59e0b, #d97706);
     color: #fff;
     border: none;
-    padding: 10px 20px;
+    padding: 10px 18px;
     border-radius: 20px;
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     cursor: pointer;
     box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
     display: flex;
@@ -589,6 +596,46 @@ body {
     transition: transform 0.2s;
 }
 .share-app-btn-global:hover { transform: scale(1.02); }
+
+.suggest-station-btn-global {
+    flex: 1 1 200px;
+    max-width: 320px;
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+    color: #ffffff;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s;
+}
+.suggest-station-btn-global:hover { transform: scale(1.02); }
+
+.support-project-btn-global {
+    flex: 1 1 200px;
+    max-width: 320px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s;
+}
+.support-project-btn-global:hover { transform: scale(1.02); }
 
 .hidden-admin-trigger-global {
     background: none;
@@ -602,6 +649,7 @@ body {
     opacity: 0.75;
     transition: opacity 0.2s, color 0.2s;
     padding: 4px;
+    margin-top: 2px;
 }
 .hidden-admin-trigger-global:hover { opacity: 1; color: var(--colombia-yellow); }
 
@@ -709,6 +757,172 @@ body {
 .admin-station-row-top { display: flex; justify-content: space-between; align-items: center; }
 .admin-station-name { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
 .admin-station-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* --- MODAL DE SUGERENCIAS / GOOGLE FORM INCRUSTADO --- */
+.suggest-modal-box {
+    max-width: 680px;
+    height: 88vh;
+}
+.suggest-top-bar {
+    background: linear-gradient(90deg, #0284c7 0%, #0369a1 100%);
+    border-bottom: none;
+}
+.suggest-top-bar h3,
+.suggest-top-bar .close-dash-btn {
+    color: #ffffff;
+}
+.suggest-iframe-wrapper {
+    flex: 1;
+    width: 100%;
+    background: #f8fafc;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.suggest-iframe-wrapper iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    flex: 1;
+}
+
+/* --- MODAL DE APOYO (QR BRE-B / NEQUI + LLAVE COPIABLE + KO-FI) --- */
+.support-modal-box {
+    max-width: 460px;
+    height: auto;
+    max-height: 92vh;
+    border-color: rgba(252, 209, 22, 0.45);
+}
+.support-top-bar {
+    background: linear-gradient(90deg, #059669 0%, #047857 100%);
+    border-bottom: none;
+}
+.support-top-bar h3,
+.support-top-bar .close-dash-btn {
+    color: #ffffff;
+}
+.support-body-content {
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+}
+.support-intro-text {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+.qr-showcase-card {
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 16px;
+    border: 3px solid var(--colombia-yellow);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    max-width: 235px;
+    width: 100%;
+}
+.qr-showcase-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+}
+.qr-scan-hint {
+    font-size: 0.7rem;
+    color: #334155;
+    font-weight: 600;
+    margin-top: 6px;
+}
+.breb-key-box {
+    width: 100%;
+    background: var(--screen-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.breb-key-label {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.breb-key-copy-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card-bg);
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px dashed rgba(252, 209, 22, 0.45);
+}
+.breb-key-value {
+    font-family: monospace;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--colombia-yellow);
+    letter-spacing: 0.5px;
+    user-select: all;
+}
+.copy-key-btn {
+    background: var(--colombia-yellow);
+    color: #0b0f19;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.15s, background-color 0.2s;
+    white-space: nowrap;
+}
+.copy-key-btn:hover {
+    transform: scale(1.03);
+}
+.copy-key-btn.copied {
+    background: #22c55e;
+    color: #ffffff;
+}
+.kofi-secondary-divider {
+    width: 100%;
+    border-top: 1px solid var(--border-color);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+.kofi-secondary-divider span {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+}
+.kofi-external-link {
+    width: 100%;
+    background: linear-gradient(135deg, #29abe0, #1d8fc0);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 9px 16px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s;
+}
+.kofi-external-link:hover {
+    transform: scale(1.02);
+}
 
 /* --- ESTILOS DEL MODAL DE AYUDA --- */
 .admin-dashboard-container.help-dash-style {
