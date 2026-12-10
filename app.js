@@ -955,23 +955,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let artworkRenderToken = 0;
     let lastCachedArtwork = null;
     let lastCachedStationUrl = null;
-    let showVolumeInBanner = false;
-    let volumeBannerTimer = null;
-
-    function getVolumePercent() {
-        return Math.round(parseFloat(volumeSlider.value) * 100);
-    }
 
     function applyMediaSessionMetadata(station, artworkSrc) {
         if (!('mediaSession' in navigator)) return;
 
-        const artistLabel = showVolumeInBanner
-            ? `Volumen: ${getVolumePercent()}% • Sol Digital Radio`
-            : 'Sol Digital Radio - Rocola Digital';
-
         navigator.mediaSession.metadata = new MediaMetadata({
             title: station.name,
-            artist: artistLabel,
+            artist: 'Sol Digital Radio - Rocola Digital',
             album: 'Sol Digital Radio',
             artwork: [
                 { src: artworkSrc, sizes: '800x600', type: 'image/png' }
@@ -1017,22 +1007,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function adjustVolumeFromNotification(delta) {
-        const currentVol = parseFloat(volumeSlider.value);
-        const nextVol = Math.min(1, Math.max(0, +(currentVol + delta).toFixed(2)));
-        volumeSlider.value = nextVol;
-        audioStream.volume = nextVol;
-
-        showVolumeInBanner = true;
-        updateMediaSession();
-
-        if (volumeBannerTimer) clearTimeout(volumeBannerTimer);
-        volumeBannerTimer = setTimeout(() => {
-            showVolumeInBanner = false;
-            updateMediaSession();
-        }, 3500);
-    }
-
     if ('mediaSession' in navigator) {
         navigator.mediaSession.setActionHandler('play', () => {
             if (!isPlaying && !isConnecting) {
@@ -1061,18 +1035,6 @@ document.addEventListener('DOMContentLoaded', () => {
             updateActiveStation();
             startPlayback();
         });
-
-        // Botones extra del banner multimedia en Android: bajar / subir volumen (-15% / +15%)
-        try {
-            navigator.mediaSession.setActionHandler('seekbackward', () => {
-                adjustVolumeFromNotification(-0.15);
-            });
-            navigator.mediaSession.setActionHandler('seekforward', () => {
-                adjustVolumeFromNotification(0.15);
-            });
-        } catch (e) {
-            // Navegadores que no soporten acciones extra en streams en vivo
-        }
     }
 
     volumeSlider.addEventListener('input', (e) => {
