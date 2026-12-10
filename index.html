@@ -33,115 +33,129 @@
 <body>
     <audio id="audioStream" preload="none"></audio>
 
-    <div class="jukebox-cabinet">
-        <header class="cabinet-header">
-            <div class="brand-title-group">
-                <div class="solar-logo-container" aria-hidden="true">
-                    <div class="solar-rays"></div>
-                    <div class="solar-core">
-                        <i class="fa-solid fa-compact-disc core-icon"></i>
-                    </div>
-                    <div class="satellite-orbit-path"></div>
-                    <div class="satellite-orbit">
-                        <i class="fa-solid fa-satellite satellite-icon"></i>
-                        <div class="satellite-tail">
-                            <span class="trail-note">♪</span>
-                            <span class="trail-note">♫</span>
-                            <span class="trail-note">♪</span>
+    <!-- Fondo tipográfico dinámico con reflejo dorado -->
+    <div class="brand-wallpaper-layer" aria-hidden="true"></div>
+
+    <div class="radio-chassis-wrapper">
+        <!-- Detalles decorativos de consola/radio visibles solo en PC -->
+        <div class="radio-antenna-deco" aria-hidden="true"></div>
+        <div class="radio-side-dial" aria-hidden="true"></div>
+
+        <div class="jukebox-cabinet">
+            <header class="cabinet-header">
+                <div class="brand-title-group">
+                    <div class="solar-logo-container" aria-hidden="true">
+                        <div class="solar-rays"></div>
+                        <div class="solar-core">
+                            <i class="fa-solid fa-compact-disc core-icon"></i>
+                        </div>
+                        <div class="satellite-orbit-path"></div>
+                        <div class="satellite-orbit">
+                            <i class="fa-solid fa-satellite satellite-icon"></i>
+                            <div class="satellite-tail">
+                                <span class="trail-note">♪</span>
+                                <span class="trail-note">♫</span>
+                                <span class="trail-note">♪</span>
+                            </div>
                         </div>
                     </div>
+                    <div>
+                        <h1 class="modern-title">Sol Digital Radio</h1>
+                        <p class="subtitle">Rocola Digital <span class="sep">•</span> <span class="epamar-sig">Epamar</span></p>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="modern-title">Sol Digital Radio</h1>
-                    <p class="subtitle">Rocola Digital <span class="sep">•</span> <span class="epamar-sig">Epamar</span></p>
+
+                <div id="serverStatusIndicator" class="server-status-pill">
+                    <span class="dot"></span>
+                    <span id="statusText">Listo</span>
                 </div>
+            </header>
+
+            <main class="cabinet-main-layout">
+                <section class="console-screen-panel">
+                    <div class="virtual-screen">
+                        <div class="screen-header-bar">
+                            <div id="liveBadgeIndicator" class="live-badge-dynamic">
+                                <span class="pulse-dot"></span>
+                                <span>EN VIVO</span>
+                            </div>
+                        </div>
+
+                        <div id="stationCoverFrame" class="station-cover-frame">
+                            <img id="stationLogoImg" src="" alt="Portada de la emisora" />
+                            <div class="equalizer-overlay">
+                                <span class="bar"></span>
+                                <span class="bar"></span>
+                                <span class="bar"></span>
+                                <span class="bar"></span>
+                            </div>
+                        </div>
+
+                        <div class="station-info-display">
+                            <h2 id="currentTrackTitle">Cargando emisora...</h2>
+                            <p id="currentTrackCategory">Nacionalidad: COLOMBIA</p>
+                            <span id="currentGenreBadge" class="genre-tag">General</span>
+                        </div>
+
+                        <div class="screen-controls-deck">
+                            <div class="playback-buttons-group">
+                                <button id="prevBtn" class="deck-btn" type="button" aria-label="Anterior">
+                                    <i class="fa-solid fa-backward-step"></i>
+                                </button>
+                                <button id="playPauseBtn" class="deck-btn play-main-btn" type="button" aria-label="Reproducir o pausar">
+                                    <i id="playIcon" class="fa-solid fa-play"></i>
+                                </button>
+                                <button id="nextBtn" class="deck-btn" type="button" aria-label="Siguiente">
+                                    <i class="fa-solid fa-forward-step"></i>
+                                </button>
+                            </div>
+
+                            <div class="volume-box">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="audio-visualizer-container">
+                        <canvas id="audioCanvas"></canvas>
+                    </div>
+                </section>
+
+                <section class="directory-panel">
+                    <div id="directoryTabs" class="directory-tabs"></div>
+                    <div id="stationsCatalogGrid" class="stations-catalog-grid"></div>
+                </section>
+            </main>
+
+            <div class="cabinet-global-actions-bar">
+                <button id="installAppBtn" class="install-app-btn-global hidden" type="button">
+                    <i class="fa-solid fa-download"></i> Instalar Aplicación
+                </button>
+                <button id="shareAppBtn" class="share-app-btn-global" type="button">
+                    <i class="fa-solid fa-share-nodes"></i> Compartir Sol Digital Radio
+                </button>
+                <button id="openAdminModalBtn" class="hidden-admin-trigger-global" type="button">
+                    <i class="fa-solid fa-sliders"></i> Administrar emisoras
+                </button>
             </div>
 
-            <div id="serverStatusIndicator" class="server-status-pill">
-                <span class="dot"></span>
-                <span id="statusText">Listo</span>
+            <div class="colombia-flag-bar" aria-hidden="true">
+                <div class="stripe yellow"></div>
+                <div class="stripe blue"></div>
+                <div class="stripe red"></div>
             </div>
-        </header>
 
-        <main class="cabinet-main-layout">
-            <section class="console-screen-panel">
-                <div class="virtual-screen">
-                    <div class="screen-header-bar">
-                        <div id="liveBadgeIndicator" class="live-badge-dynamic">
-                            <span class="pulse-dot"></span>
-                            <span>EN VIVO</span>
-                        </div>
-                    </div>
-
-                    <div id="stationCoverFrame" class="station-cover-frame">
-                        <img id="stationLogoImg" src="" alt="Portada de la emisora" />
-                        <div class="equalizer-overlay">
-                            <span class="bar"></span>
-                            <span class="bar"></span>
-                            <span class="bar"></span>
-                            <span class="bar"></span>
-                        </div>
-                    </div>
-
-                    <div class="station-info-display">
-                        <h2 id="currentTrackTitle">Cargando emisora...</h2>
-                        <p id="currentTrackCategory">Nacionalidad: COLOMBIA</p>
-                        <span id="currentGenreBadge" class="genre-tag">General</span>
-                    </div>
-
-                    <div class="screen-controls-deck">
-                        <div class="playback-buttons-group">
-                            <button id="prevBtn" class="deck-btn" type="button" aria-label="Anterior">
-                                <i class="fa-solid fa-backward-step"></i>
-                            </button>
-                            <button id="playPauseBtn" class="deck-btn play-main-btn" type="button" aria-label="Reproducir o pausar">
-                                <i id="playIcon" class="fa-solid fa-play"></i>
-                            </button>
-                            <button id="nextBtn" class="deck-btn" type="button" aria-label="Siguiente">
-                                <i class="fa-solid fa-forward-step"></i>
-                            </button>
-                        </div>
-
-                        <div class="volume-box">
-                            <i class="fa-solid fa-volume-high"></i>
-                            <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen" />
-                        </div>
-                    </div>
-                </div>
-
-                <div class="audio-visualizer-container">
-                    <canvas id="audioCanvas"></canvas>
-                </div>
-            </section>
-
-            <section class="directory-panel">
-                <div id="directoryTabs" class="directory-tabs"></div>
-                <div id="stationsCatalogGrid" class="stations-catalog-grid"></div>
-            </section>
-        </main>
-
-        <div class="cabinet-global-actions-bar">
-            <button id="installAppBtn" class="install-app-btn-global hidden" type="button">
-                <i class="fa-solid fa-download"></i> Instalar Aplicación
-            </button>
-            <button id="shareAppBtn" class="share-app-btn-global" type="button">
-                <i class="fa-solid fa-share-nodes"></i> Compartir Sol Digital Radio
-            </button>
-            <button id="openAdminModalBtn" class="hidden-admin-trigger-global" type="button">
-                <i class="fa-solid fa-sliders"></i> Administrar emisoras
-            </button>
+            <footer class="cabinet-footer">
+                <p class="brand-signature">Sol Digital Radio <span class="by-text">por</span> <span class="epamar-text">Epamar</span></p>
+                <p class="copyright">Sol Digital Solutions • Rocola Digital</p>
+            </footer>
         </div>
 
-        <div class="colombia-flag-bar" aria-hidden="true">
-            <div class="stripe yellow"></div>
-            <div class="stripe blue"></div>
-            <div class="stripe red"></div>
+        <div class="radio-feet-deco" aria-hidden="true">
+            <span></span>
+            <span></span>
         </div>
-
-        <footer class="cabinet-footer">
-            <p class="brand-signature">Sol Digital Radio <span class="by-text">por</span> <span class="epamar-text">Epamar</span></p>
-            <p class="copyright">Sol Digital Solutions • Rocola Digital</p>
-        </footer>
     </div>
 
     <button id="openHelpModalBtn" class="floating-help-pill" type="button" aria-label="Ayuda e instalación">
