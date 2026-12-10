@@ -141,13 +141,9 @@
                         <i class="fa-solid fa-comment-dots"></i> Pedir Emisora / Comentar
                     </button>
                     <button id="openSupportModalBtn" class="support-project-btn-global" type="button">
-                        <i class="fa-solid fa-mug-hot"></i> Apoyar este Proyecto
+                        <i class="fa-solid fa-hand-holding-heart"></i> Apoyar este Proyecto
                     </button>
                 </div>
-
-                <button id="openAdminModalBtn" class="hidden-admin-trigger-global" type="button">
-                    <i class="fa-solid fa-sliders"></i> Administrar emisoras
-                </button>
             </div>
 
             <div class="colombia-flag-bar" aria-hidden="true">
@@ -198,7 +194,7 @@
     <div id="supportProjectModal" class="admin-modal hidden">
         <div class="admin-dashboard-container support-modal-box">
             <div class="dashboard-top-bar support-top-bar">
-                <h3><i class="fa-solid fa-heart"></i> Apoya a Sol Digital Radio</h3>
+                <h3><i class="fa-solid fa-hand-holding-heart"></i> Apoya a Sol Digital Radio</h3>
                 <button id="closeSupportModalBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -214,7 +210,7 @@
                 </div>
 
                 <div class="breb-key-box">
-                    <span class="breb-key-label">¿Estás desde el mismo celular? Copia la llave Bre-B / Nequi:</span>
+                    <span class="breb-key-label">Llave Bre-B:</span>
                     <div class="breb-key-copy-row">
                         <span id="brebKeyText" class="breb-key-value">@NEQUIELI12442</span>
                         <button id="copyBrebKeyBtn" class="copy-key-btn" type="button">
@@ -233,115 +229,53 @@
         </div>
     </div>
 
-    <!-- Modal Contraseña Admin -->
-    <div id="adminPasswordModal" class="admin-modal hidden">
-        <div class="admin-card">
-            <h3><i class="fa-solid fa-lock"></i> Acceso Administrador</h3>
-            <p class="desc">Ingresa la clave para administrar el catálogo de emisoras.</p>
-            <div class="form-group">
-                <label for="adminPasswordInput">Contraseña</label>
-                <input id="adminPasswordInput" type="password" placeholder="Ingresa la contraseña" />
-            </div>
-            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-                <button id="cancelPasswordBtn" class="btn-secondary" type="button">Cancelar</button>
-                <button id="submitPasswordBtn" class="btn-primary" type="button">Entrar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Panel Admin -->
-    <div id="adminDashboardModal" class="admin-modal hidden">
-        <div class="admin-dashboard-container">
-            <div class="dashboard-top-bar">
-                <h3><i class="fa-solid fa-tower-broadcast"></i> Panel de Emisoras</h3>
-                <button id="closeDashboardBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="github-export-banner">
-                <div class="github-export-info">
-                    <i class="fa-brands fa-github"></i>
-                    <div>
-                        <strong>Respaldar o actualizar HTML</strong>
-                        <p>Descarga una copia limpia de index.html cuando lo necesites.</p>
-                    </div>
-                </div>
-                <button id="downloadIndexBtn" class="btn-download-gh" type="button">
-                    <i class="fa-solid fa-file-arrow-down"></i> Descargar index.html
-                </button>
-            </div>
-
-            <div class="dashboard-grid-split">
-                <div class="add-station-form-card">
-                    <h4><i class="fa-solid fa-plus-circle"></i> Nueva Emisora</h4>
-                    <div class="form-group">
-                        <label for="inputStationName">Nombre</label>
-                        <input id="inputStationName" type="text" placeholder="Ej. Olímpica Estéreo 92.1" />
-                    </div>
-                    <div class="form-group">
-                        <label for="inputStationCategory">País / Nacionalidad</label>
-                        <input id="inputStationCategory" type="text" list="countriesList" placeholder="colombia" />
-                    </div>
-                    <div class="form-group">
-                        <label for="inputStationGenre">Género</label>
-                        <input id="inputStationGenre" type="text" placeholder="General" />
-                    </div>
-                    <div class="form-group">
-                        <label for="inputStreamUrl">URL del stream</label>
-                        <input id="inputStreamUrl" type="url" placeholder="https://..." />
-                    </div>
-                    <div class="form-group">
-                        <label for="inputStationLogo">URL de portada / logo</label>
-                        <input id="inputStationLogo" type="url" placeholder="https://..." />
-                    </div>
-                    <button id="addStationBtn" class="btn-primary full-btn" type="button">
-                        <i class="fa-solid fa-plus"></i> Agregar Emisora
-                    </button>
-                </div>
-
-                <div class="configure-stations-card">
-                    <h4><i class="fa-solid fa-list"></i> Emisoras Configuradas</h4>
-                    <div id="adminStationsList" class="admin-stations-scroll"></div>
-                </div>
-            </div>
-
-            <datalist id="countriesList">
-                <option value="colombia"></option>
-                <option value="republica dominicana"></option>
-                <option value="mexico"></option>
-                <option value="espana"></option>
-                <option value="argentina"></option>
-                <option value="estados unidos"></option>
-            </datalist>
-        </div>
-    </div>
-
     <!-- Modal Centro de Ayuda -->
     <div id="helpDashboardModal" class="admin-modal hidden">
         <div class="admin-dashboard-container help-dash-style">
             <div class="dashboard-top-bar help-dash-top">
-                <h3><i class="fa-solid fa-circle-question"></i> Centro de Ayuda e Instalación</h3>
+                <h3><i class="fa-solid fa-circle-question"></i> Centro de Ayuda y Guía de Uso</h3>
                 <button id="closeHelpDashBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <div class="dashboard-grid-split help-grid-split">
+                <!-- Columna 1: Guía rápida de funciones y accesos directos -->
                 <div class="welcome-message-card">
                     <div class="welcome-icons-head">
                         <i class="fa-solid fa-sun"></i>
                         <i class="fa-solid fa-radio"></i>
                     </div>
-                    <h4>Sol Digital Radio</h4>
-                    <p>Escucha emisoras en vivo desde tu celular o computador y comparte la rocola con quien quieras.</p>
-                    <button id="shareAppBtnInternal" class="share-app-btn-internal" type="button">
-                        <i class="fa-solid fa-share-nodes"></i> Compartir Aplicación
-                    </button>
+                    <h4>¿Qué puedes hacer aquí?</h4>
+                    <p class="help-lead-desc">Conoce los botones principales de la rocola y úsalos directamente desde aquí:</p>
+
+                    <div class="help-actions-guide">
+                        <div class="help-guide-item">
+                            <button id="shareAppBtnInternal" class="help-quick-btn btn-guide-share" type="button">
+                                <i class="fa-solid fa-share-nodes"></i> Compartir Radio
+                            </button>
+                            <span>Envía el enlace de la radio por WhatsApp o redes a tus amigos.</span>
+                        </div>
+
+                        <div class="help-guide-item">
+                            <button id="suggestBtnInternal" class="help-quick-btn btn-guide-suggest" type="button">
+                                <i class="fa-solid fa-comment-dots"></i> Pedir Emisora / Comentar
+                            </button>
+                            <span>Solicita una emisora nueva o déjanos tu opinión sin cortar la música.</span>
+                        </div>
+
+                        <div class="help-guide-item">
+                            <button id="supportBtnInternal" class="help-quick-btn btn-guide-support" type="button">
+                                <i class="fa-solid fa-hand-holding-heart"></i> Apoyar este Proyecto
+                            </button>
+                            <span>Contribuye voluntariamente vía QR Bre-B, Nequi o Ko-fi para mantener la radio activa.</span>
+                        </div>
+                    </div>
                 </div>
 
+                <!-- Columna 2: Instrucciones de instalación como App -->
                 <div class="help-instructions-box">
-                    <h4><i class="fa-solid fa-mobile-screen-button"></i> ¿Cómo instalar la app?</h4>
+                    <h4><i class="fa-solid fa-mobile-screen-button"></i> ¿Cómo instalar la app en tu dispositivo?</h4>
                     <div class="device-selector-tabs">
                         <button class="device-tab active" data-device="iphone" type="button">iPhone</button>
                         <button class="device-tab" data-device="android" type="button">Android</button>
@@ -371,7 +305,7 @@
                         </ol>
                     </div>
 
-                    <p class="app-footer-note">Sol Digital Radio • Rocola Digital</p>
+                    <p class="app-footer-note">Sol Digital Radio • Rocola Digital por Epamar</p>
                 </div>
             </div>
         </div>
