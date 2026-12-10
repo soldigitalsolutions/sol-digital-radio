@@ -24,7 +24,7 @@
 body {
     background-color: var(--bg-color);
     background-image: 
-        radial-gradient(circle at 50% 25%, rgba(26, 38, 61, 0.55) 0%, rgba(7, 10, 18, 0.96) 100%);
+        radial-gradient(circle at 50% 25%, rgba(26, 38, 61, 0.5) 0%, rgba(7, 10, 18, 0.97) 100%);
     color: var(--text-primary);
     min-height: 100vh;
     display: flex;
@@ -35,43 +35,42 @@ body {
     overflow-x: hidden;
 }
 
-/* --- FONDO TIPOGRÁFICO CON REFLEJO DORADO ANIMADO --- */
+/* --- FONDO TIPOGRÁFICO LLAMATIVO CON DESTELLO DORADO CONTINUO --- */
 .brand-wallpaper-layer {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='150' viewBox='0 0 340 150'%3E%3Cg transform='rotate(-16 170 75)'%3E%3Ctext x='15' y='52' font-family='Georgia, serif' font-weight='700' font-size='21' letter-spacing='1.5' fill='%23FCD116' fill-opacity='0.065'%3ESol Digital Radio%3C/text%3E%3Ctext x='95' y='118' font-family='Georgia, serif' font-weight='700' font-size='21' letter-spacing='1.5' fill='%23ffffff' fill-opacity='0.04'%3ESol Digital Radio%3C/text%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='210' viewBox='0 0 480 210'%3E%3Cg transform='rotate(-15 240 105)'%3E%3Ctext x='18' y='72' font-family='Georgia, serif' font-weight='700' font-size='31' letter-spacing='2' fill='%23FCD116' fill-opacity='0.11'%3ESol Digital Radio%3C/text%3E%3Ctext x='125' y='162' font-family='Georgia, serif' font-weight='700' font-size='31' letter-spacing='2' fill='%23ffffff' fill-opacity='0.075'%3ESol Digital Radio%3C/text%3E%3C/g%3E%3C/svg%3E");
     background-repeat: repeat;
 }
 
 .brand-wallpaper-layer::after {
     content: "";
     position: absolute;
-    top: -50%;
-    left: -60%;
-    width: 45%;
-    height: 200%;
+    top: -40%;
+    left: -55%;
+    width: 38%;
+    height: 180%;
     background: linear-gradient(
         90deg,
         rgba(252, 209, 22, 0) 0%,
-        rgba(252, 209, 22, 0.04) 35%,
-        rgba(253, 224, 71, 0.13) 50%,
-        rgba(252, 209, 22, 0.04) 65%,
+        rgba(252, 209, 22, 0.08) 30%,
+        rgba(253, 224, 71, 0.22) 50%,
+        rgba(252, 209, 22, 0.08) 70%,
         rgba(252, 209, 22, 0) 100%
     );
-    transform: rotate(22deg);
-    animation: goldenSheenSweep 9s ease-in-out infinite;
+    transform: rotate(20deg);
+    animation: goldenSheenSweep 4.8s linear infinite;
 }
 
 @keyframes goldenSheenSweep {
-    0% { left: -65%; }
-    45% { left: 125%; }
-    100% { left: 125%; }
+    0% { left: -55%; }
+    100% { left: 120%; }
 }
 
-/* --- GABINETE PRINCIPAL Y DETALLES DE RADIO EN PC --- */
+/* --- GABINETE PRINCIPAL Y DETALLES DE RADIO PORTÁTIL EN PC --- */
 .radio-chassis-wrapper {
     width: 100%;
     max-width: 1100px;
@@ -87,44 +86,55 @@ body {
 
 @media (min-width: 769px) {
     .radio-chassis-wrapper {
-        margin-top: 22px;
+        margin-top: 32px;
         margin-bottom: 14px;
     }
 
-    /* Antena telescópica sutil arriba a la izquierda en PC */
+    /* Asa superior centrada tipo radio portátil (reemplaza la antena) */
     .radio-antenna-deco {
         display: block;
         position: absolute;
-        top: -22px;
-        left: 68px;
-        width: 240px;
-        height: 24px;
+        top: -26px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 440px;
+        height: 26px;
         pointer-events: none;
         z-index: 2;
+        background: linear-gradient(180deg, #334155 0%, #1e293b 55%, #0f172a 100%);
+        border: 2px solid rgba(252, 209, 22, 0.55);
+        border-bottom: none;
+        border-radius: 14px 14px 0 0;
+        box-shadow:
+            0 -6px 18px rgba(0, 0, 0, 0.65),
+            inset 0 2px 3px rgba(255, 255, 255, 0.18);
     }
+    /* Hueco interior del asa para agarrar */
     .radio-antenna-deco::before {
         content: "";
         position: absolute;
         bottom: 0;
-        left: 0;
-        width: 220px;
-        height: 4px;
-        background: linear-gradient(90deg, #94a3b8 0%, #f8fafc 50%, #64748b 100%);
-        border-radius: 4px;
-        transform-origin: left bottom;
-        transform: rotate(-5.5deg);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        left: 34px;
+        right: 34px;
+        height: 12px;
+        background: #0b0f19;
+        border: 1.5px solid rgba(252, 209, 22, 0.35);
+        border-bottom: none;
+        border-radius: 8px 8px 0 0;
+        box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.85);
     }
+    /* Placa metálica dorada central en el asa */
     .radio-antenna-deco::after {
         content: "";
         position: absolute;
-        top: 1px;
-        left: 215px;
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: radial-gradient(circle at 30% 30%, #ffffff, #94a3b8);
-        border: 1px solid #d4af37;
+        top: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90px;
+        height: 4px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #b45309, #fde047, #b45309);
+        opacity: 0.85;
     }
 
     /* Perilla lateral derecha en PC */
@@ -167,10 +177,10 @@ body {
     }
 
     .jukebox-cabinet {
-        border: 2px solid rgba(252, 209, 22, 0.32);
+        border: 2px solid rgba(252, 209, 22, 0.38);
         box-shadow:
             0 25px 60px rgba(0, 0, 0, 0.85),
-            0 0 30px rgba(252, 209, 22, 0.06),
+            0 0 30px rgba(252, 209, 22, 0.08),
             inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 }
