@@ -1,316 +1,135 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0f19" />
-    <title>Sol Digital Radio - Rocola Digital</title>
-
-    <!-- Open Graph / WhatsApp / Redes Sociales (.png) -->
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Sol Digital Radio - Rocola Digital" />
-    <meta property="og:description" content="¡Escucha las mejores emisoras en Sol Digital Radio!" />
-    <meta property="og:image" content="https://soldigitalsolutions.github.io/sol-digital-radio/og-image.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:url" content="https://soldigitalsolutions.github.io/sol-digital-radio/" />
-
-    <!-- Twitter / Tarjeta grande -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Sol Digital Radio - Rocola Digital" />
-    <meta name="twitter:description" content="¡Escucha las mejores emisoras en Sol Digital Radio!" />
-    <meta name="twitter:image" content="https://soldigitalsolutions.github.io/sol-digital-radio/og-image.png" />
-
-    <!-- Fuentes, PWA Manifest, Íconos y Estilos -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="manifest" href="manifest.json" />
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2" />
-    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=2" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-</head>
-<body>
-    <audio id="audioStream" preload="none"></audio>
-
-    <!-- Fondo tipográfico dinámico con reflejo dorado -->
-    <div class="brand-wallpaper-layer" aria-hidden="true"></div>
-
-    <div class="radio-chassis-wrapper">
-        <!-- Detalles decorativos de consola/radio visibles solo en PC -->
-        <div class="radio-antenna-deco" aria-hidden="true"></div>
-        <div class="radio-side-dial" aria-hidden="true"></div>
-
-        <div class="jukebox-cabinet">
-            <header class="cabinet-header">
-                <div class="brand-title-group">
-                    <div class="solar-logo-container" aria-hidden="true">
-                        <div class="solar-rays"></div>
-                        <div class="solar-core">
-                            <i class="fa-solid fa-compact-disc core-icon"></i>
-                        </div>
-                        <div class="satellite-orbit-path"></div>
-                        <div class="satellite-orbit">
-                            <i class="fa-solid fa-satellite satellite-icon"></i>
-                            <div class="satellite-tail">
-                                <span class="trail-note">♪</span>
-                                <span class="trail-note">♫</span>
-                                <span class="trail-note">♪</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <h1 class="modern-title">Sol Digital Radio</h1>
-                        <p class="subtitle">Rocola Digital <span class="sep">•</span> <span class="epamar-sig">Epamar</span></p>
-                    </div>
-                </div>
-
-                <div id="serverStatusIndicator" class="server-status-pill">
-                    <span class="dot"></span>
-                    <span id="statusText">Listo</span>
-                </div>
-            </header>
-
-            <main class="cabinet-main-layout">
-                <section class="console-screen-panel">
-                    <div class="virtual-screen">
-                        <div class="screen-header-bar">
-                            <div id="liveBadgeIndicator" class="live-badge-dynamic">
-                                <span class="pulse-dot"></span>
-                                <span>EN VIVO</span>
-                            </div>
-                        </div>
-
-                        <div id="stationCoverFrame" class="station-cover-frame">
-                            <img id="stationLogoImg" src="" alt="Portada de la emisora" />
-                            <div class="equalizer-overlay">
-                                <span class="bar"></span>
-                                <span class="bar"></span>
-                                <span class="bar"></span>
-                                <span class="bar"></span>
-                            </div>
-                        </div>
-
-                        <div class="station-info-display">
-                            <h2 id="currentTrackTitle">Cargando emisora...</h2>
-                            <p id="currentTrackCategory">Nacionalidad: COLOMBIA</p>
-                            <span id="currentGenreBadge" class="genre-tag">General</span>
-                        </div>
-
-                        <div class="screen-controls-deck">
-                            <div class="playback-buttons-group">
-                                <button id="prevBtn" class="deck-btn" type="button" aria-label="Anterior">
-                                    <i class="fa-solid fa-backward-step"></i>
-                                </button>
-                                <button id="playPauseBtn" class="deck-btn play-main-btn" type="button" aria-label="Reproducir o pausar">
-                                    <i id="playIcon" class="fa-solid fa-play"></i>
-                                </button>
-                                <button id="nextBtn" class="deck-btn" type="button" aria-label="Siguiente">
-                                    <i class="fa-solid fa-forward-step"></i>
-                                </button>
-                            </div>
-
-                            <div class="volume-box">
-                                <i class="fa-solid fa-volume-high"></i>
-                                <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="audio-visualizer-container">
-                        <canvas id="audioCanvas"></canvas>
-                    </div>
-                </section>
-
-                <section class="directory-panel">
-                    <div id="directoryTabs" class="directory-tabs"></div>
-                    <div id="stationsCatalogGrid" class="stations-catalog-grid"></div>
-                </section>
-            </main>
-
-            <div class="cabinet-global-actions-bar">
-                <button id="installAppBtn" class="install-app-btn-global hidden" type="button">
-                    <i class="fa-solid fa-download"></i> Instalar Aplicación
-                </button>
-
-                <div class="community-actions-row">
-                    <button id="shareAppBtn" class="share-app-btn-global" type="button">
-                        <i class="fa-solid fa-share-nodes"></i> Compartir Radio
-                    </button>
-                    <button id="openSuggestModalBtn" class="suggest-station-btn-global" type="button">
-                        <i class="fa-solid fa-comment-dots"></i> Pedir Emisora / Comentar
-                    </button>
-                    <button id="openSupportModalBtn" class="support-project-btn-global" type="button">
-                        <i class="fa-solid fa-hand-holding-heart"></i> Apoyar este Proyecto
-                    </button>
-                </div>
-            </div>
-
-            <div class="colombia-flag-bar" aria-hidden="true">
-                <div class="stripe yellow"></div>
-                <div class="stripe blue"></div>
-                <div class="stripe red"></div>
-            </div>
-
-            <footer class="cabinet-footer">
-                <p class="brand-signature">Sol Digital Radio <span class="by-text">por</span> <span class="epamar-text">Epamar</span></p>
-                <p class="copyright">Sol Digital Solutions • Rocola Digital</p>
-            </footer>
-        </div>
-
-        <div class="radio-feet-deco" aria-hidden="true">
-            <span></span>
-            <span></span>
-        </div>
-    </div>
-
-    <button id="openHelpModalBtn" class="floating-help-pill" type="button" aria-label="Ayuda e instalación">
-        <i class="fa-solid fa-sun sun-ic"></i>
-        <i class="fa-solid fa-radio radio-ic"></i>
-        <span>Ayuda</span>
-    </button>
-
-    <!-- Modal Sugerir Emisora / Comentarios (Google Form incrustado sin cortar audio) -->
-    <div id="suggestStationModal" class="admin-modal hidden">
-        <div class="admin-dashboard-container suggest-modal-box">
-            <div class="dashboard-top-bar suggest-top-bar">
-                <h3><i class="fa-solid fa-radio"></i> Sugerir Emisora o Dejar Comentario</h3>
-                <button id="closeSuggestModalBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="suggest-iframe-wrapper">
-                <iframe
-                    src="https://docs.google.com/forms/d/e/1FAIpQLSeCsBfWEya-HLcQEB5MPxRTPjdfqulHeZX-XDeDa20WWnY57g/viewform?embedded=true"
-                    loading="lazy"
-                    title="Formulario Sol Digital Radio">
-                    Cargando formulario...
-                </iframe>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Apoyar el Proyecto (QR Bre-B / Nequi + Llave copiable + Ko-fi) -->
-    <div id="supportProjectModal" class="admin-modal hidden">
-        <div class="admin-dashboard-container support-modal-box">
-            <div class="dashboard-top-bar support-top-bar">
-                <h3><i class="fa-solid fa-hand-holding-heart"></i> Apoya a Sol Digital Radio</h3>
-                <button id="closeSupportModalBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="support-body-content">
-                <p class="support-intro-text">
-                    Sol Digital Radio es gratuita y hecha con dedicación. Si te acompaña en tu día, puedes apoyar su mantenimiento con el valor que desees:
-                </p>
-
-                <div class="qr-showcase-card">
-                    <img src="qr-apoyo.jpeg" alt="Código QR Bre-B y Nequi para apoyar Sol Digital Radio" />
-                    <p class="qr-scan-hint">Escanea desde Nequi, Daviplata o tu banco Bre-B</p>
-                </div>
-
-                <div class="breb-key-box">
-                    <span class="breb-key-label">Llave Bre-B:</span>
-                    <div class="breb-key-copy-row">
-                        <span id="brebKeyText" class="breb-key-value">@NEQUIELI12442</span>
-                        <button id="copyBrebKeyBtn" class="copy-key-btn" type="button">
-                            <i class="fa-regular fa-copy"></i> Copiar llave
-                        </button>
-                    </div>
-                </div>
-
-                <div class="kofi-secondary-divider">
-                    <span>¿Nos escuchas fuera de Colombia o prefieres aportar con tarjeta?</span>
-                    <a href="https://ko-fi.com/soldigitalsolutions" target="_blank" rel="noopener noreferrer" class="kofi-external-link">
-                        <i class="fa-solid fa-mug-hot"></i> Invítanos un café en Ko-fi
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Centro de Ayuda -->
+<!-- Modal Centro de Ayuda (Estilo Acordeón Interactivo) -->
     <div id="helpDashboardModal" class="admin-modal hidden">
-        <div class="admin-dashboard-container help-dash-style">
+        <div class="admin-dashboard-container help-faq-modal">
             <div class="dashboard-top-bar help-dash-top">
-                <h3><i class="fa-solid fa-circle-question"></i> Centro de Ayuda y Guía de Uso</h3>
+                <h3><i class="fa-solid fa-circle-question"></i> Centro de Ayuda</h3>
                 <button id="closeHelpDashBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="dashboard-grid-split help-grid-split">
-                <!-- Columna 1: Guía rápida de funciones y accesos directos -->
-                <div class="welcome-message-card">
-                    <div class="welcome-icons-head">
-                        <i class="fa-solid fa-sun"></i>
-                        <i class="fa-solid fa-radio"></i>
-                    </div>
-                    <h4>¿Qué puedes hacer aquí?</h4>
-                    <p class="help-lead-desc">Conoce los botones principales de la rocola y úsalos directamente desde aquí:</p>
+            <div class="help-faq-scroll-body">
+                <!-- Tarjeta de Bienvenida -->
+                <div class="help-welcome-banner">
+                    <h4><i class="fa-solid fa-sun"></i> ¡Bienvenid@ a Sol Digital Radio!</h4>
+                    <p>Toca cualquier opción para conocer los pasos o realizar una acción:</p>
+                </div>
 
-                    <div class="help-actions-guide">
-                        <div class="help-guide-item">
-                            <button id="shareAppBtnInternal" class="help-quick-btn btn-guide-share" type="button">
-                                <i class="fa-solid fa-share-nodes"></i> Compartir Radio
-                            </button>
-                            <span>Envía el enlace de la radio por WhatsApp o redes a tus amigos.</span>
+                <!-- Botón Destacado: Compartir App -->
+                <button id="shareAppBtnInternal" class="help-featured-share-btn" type="button">
+                    <span class="help-item-icon featured"><i class="fa-solid fa-share-nodes"></i></span>
+                    <span class="help-item-label">Compartir esta App con amigos</span>
+                    <i class="fa-solid fa-chevron-right help-chevron"></i>
+                </button>
+
+                <!-- Acordeón 1: Instalar App -->
+                <div class="help-accordion-item">
+                    <button class="help-accordion-trigger" type="button" aria-expanded="false">
+                        <span class="help-item-icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                        <span class="help-item-label">¿Cómo tener la App en tu celular o PC?</span>
+                        <i class="fa-solid fa-chevron-down help-chevron"></i>
+                    </button>
+                    <div class="help-accordion-panel hidden">
+                        <div class="detected-device-pill">
+                            <i id="detectedDeviceIcon" class="fa-solid fa-mobile-screen"></i>
+                            <span>Tu dispositivo: <strong id="detectedDeviceName">Detectando...</strong></span>
                         </div>
 
-                        <div class="help-guide-item">
-                            <button id="suggestBtnInternal" class="help-quick-btn btn-guide-suggest" type="button">
-                                <i class="fa-solid fa-comment-dots"></i> Pedir Emisora / Comentar
+                        <div class="device-selector-tabs">
+                            <button class="device-tab active" data-device="iphone" type="button">
+                                <i class="fa-brands fa-apple"></i> iPhone
                             </button>
-                            <span>Solicita una emisora nueva o déjanos tu opinión sin cortar la música.</span>
+                            <button class="device-tab" data-device="android" type="button">
+                                <i class="fa-brands fa-android"></i> Android
+                            </button>
+                            <button class="device-tab" data-device="pc" type="button">
+                                <i class="fa-solid fa-desktop"></i> PC
+                            </button>
                         </div>
 
-                        <div class="help-guide-item">
-                            <button id="supportBtnInternal" class="help-quick-btn btn-guide-support" type="button">
-                                <i class="fa-solid fa-hand-holding-heart"></i> Apoyar este Proyecto
-                            </button>
-                            <span>Contribuye voluntariamente vía QR Bre-B, Nequi o Ko-fi para mantener la radio activa.</span>
+                        <div id="instr-iphone" class="device-instr-pane active">
+                            <div class="device-steps-card">
+                                <h5><i class="fa-brands fa-apple"></i> Pasos para iPhone / iPad</h5>
+                                <ol class="steps-list">
+                                    <li>Abre esta página en <b>Safari</b>.</li>
+                                    <li>Toca el botón <b>Compartir</b> <i class="fa-solid fa-arrow-up-from-bracket"></i> abajo.</li>
+                                    <li>Elige <b>Agregar a inicio</b> y toca <b>Agregar</b>.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div id="instr-android" class="device-instr-pane">
+                            <div class="device-steps-card">
+                                <h5><i class="fa-brands fa-android"></i> Pasos para Android</h5>
+                                <ol class="steps-list">
+                                    <li>Abre esta página en <b>Google Chrome</b>.</li>
+                                    <li>Toca el menú de tres puntos <i class="fa-solid fa-ellipsis-vertical"></i> arriba a la derecha.</li>
+                                    <li>Selecciona <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div id="instr-pc" class="device-instr-pane">
+                            <div class="device-steps-card">
+                                <h5><i class="fa-solid fa-desktop"></i> Pasos para Computador / PC</h5>
+                                <ol class="steps-list">
+                                    <li>Abre la página en <b>Chrome</b> o <b>Edge</b>.</li>
+                                    <li>Haz clic en el ícono <b>Instalar App</b> <i class="fa-solid fa-download"></i> en la barra de direcciones.</li>
+                                    <li>Confirma haciendo clic en <b>Instalar</b>.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="help-security-note">
+                            App ligera, libre de virus y no ocupa memoria.
                         </div>
                     </div>
                 </div>
 
-                <!-- Columna 2: Instrucciones de instalación como App -->
-                <div class="help-instructions-box">
-                    <h4><i class="fa-solid fa-mobile-screen-button"></i> ¿Cómo instalar la app en tu dispositivo?</h4>
-                    <div class="device-selector-tabs">
-                        <button class="device-tab active" data-device="iphone" type="button">iPhone</button>
-                        <button class="device-tab" data-device="android" type="button">Android</button>
-                        <button class="device-tab" data-device="pc" type="button">PC</button>
-                    </div>
-
-                    <div id="instr-iphone" class="device-instr-pane active">
-                        <ol class="steps-list">
-                            <li>Abre la página en <b>Safari</b>.</li>
-                            <li>Toca el botón <b>Compartir</b> <i class="fa-solid fa-arrow-up-from-bracket"></i>.</li>
-                            <li>Elige <b>Agregar a inicio</b> y confirma.</li>
+                <!-- Acordeón 2: Pedir Emisora o Comentar -->
+                <div class="help-accordion-item">
+                    <button class="help-accordion-trigger" type="button" aria-expanded="false">
+                        <span class="help-item-icon"><i class="fa-solid fa-comment-dots"></i></span>
+                        <span class="help-item-label">¿Cómo pido una emisora o dejo un comentario?</span>
+                        <i class="fa-solid fa-chevron-down help-chevron"></i>
+                    </button>
+                    <div class="help-accordion-panel hidden">
+                        <ol class="help-numbered-box">
+                            <li>Toca el botón <b>Abrir Formulario</b> de abajo (la radio seguirá sonando).</li>
+                            <li>Escribe el nombre de la emisora, su ciudad/país o tu comentario.</li>
+                            <li>Envía el formulario para que la agreguemos al catálogo oficial.</li>
                         </ol>
+                        <button id="suggestBtnInternal" class="help-panel-action-btn suggest-action" type="button">
+                            <i class="fa-solid fa-radio"></i> Abrir Formulario de Solicitud
+                        </button>
                     </div>
-
-                    <div id="instr-android" class="device-instr-pane">
-                        <ol class="steps-list">
-                            <li>Abre la página en <b>Chrome</b>.</li>
-                            <li>Toca el menú de tres puntos <i class="fa-solid fa-ellipsis-vertical"></i>.</li>
-                            <li>Selecciona <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</li>
-                        </ol>
-                    </div>
-
-                    <div id="instr-pc" class="device-instr-pane">
-                        <ol class="steps-list">
-                            <li>Abre la página en <b>Chrome</b> o <b>Edge</b>.</li>
-                            <li>Usa el botón <b>Instalar Aplicación</b> o el ícono de instalar en la barra de direcciones.</li>
-                        </ol>
-                    </div>
-
-                    <p class="app-footer-note">Sol Digital Radio • Rocola Digital por Epamar</p>
                 </div>
+
+                <!-- Acordeón 3: Apoyar el Proyecto -->
+                <div class="help-accordion-item">
+                    <button class="help-accordion-trigger" type="button" aria-expanded="false">
+                        <span class="help-item-icon"><i class="fa-solid fa-hand-holding-heart"></i></span>
+                        <span class="help-item-label">¿Cómo puedo apoyar este proyecto?</span>
+                        <i class="fa-solid fa-chevron-down help-chevron"></i>
+                    </button>
+                    <div class="help-accordion-panel hidden">
+                        <ol class="help-numbered-box">
+                            <li>Toca el botón <b>Ver Opciones de Apoyo</b> para abrir el código QR y la llave.</li>
+                            <li>En Colombia, escanea el <b>QR Bre-B</b> o copia la llave <b>@NEQUIELI12442</b> desde Nequi, Daviplata o tu banco.</li>
+                            <li>Si estás fuera de Colombia o prefieres aportar con tarjeta, usa el enlace directo a <b>Ko-fi</b>.</li>
+                        </ol>
+                        <div class="help-dual-actions">
+                            <button id="supportBtnInternal" class="help-panel-action-btn support-action" type="button">
+                                <i class="fa-solid fa-qrcode"></i> Ver QR Bre-B y Nequi
+                            </button>
+                            <a href="https://ko-fi.com/soldigitalsolutions" target="_blank" rel="noopener noreferrer" class="help-panel-action-btn kofi-action">
+                                <i class="fa-solid fa-mug-hot"></i> Apoyar en Ko-fi
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="app-footer-note">Sol Digital Radio • Rocola Digital por Epamar</p>
             </div>
         </div>
     </div>
-
-    <script src="app.js"></script>
-</body>
-</html>
