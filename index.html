@@ -132,9 +132,19 @@
                 <button id="installAppBtn" class="install-app-btn-global hidden" type="button">
                     <i class="fa-solid fa-download"></i> Instalar Aplicación
                 </button>
-                <button id="shareAppBtn" class="share-app-btn-global" type="button">
-                    <i class="fa-solid fa-share-nodes"></i> Compartir Sol Digital Radio
-                </button>
+
+                <div class="community-actions-row">
+                    <button id="shareAppBtn" class="share-app-btn-global" type="button">
+                        <i class="fa-solid fa-share-nodes"></i> Compartir Radio
+                    </button>
+                    <button id="openSuggestModalBtn" class="suggest-station-btn-global" type="button">
+                        <i class="fa-solid fa-comment-dots"></i> Pedir Emisora / Comentar
+                    </button>
+                    <button id="openSupportModalBtn" class="support-project-btn-global" type="button">
+                        <i class="fa-solid fa-mug-hot"></i> Apoyar este Proyecto
+                    </button>
+                </div>
+
                 <button id="openAdminModalBtn" class="hidden-admin-trigger-global" type="button">
                     <i class="fa-solid fa-sliders"></i> Administrar emisoras
                 </button>
@@ -163,6 +173,65 @@
         <i class="fa-solid fa-radio radio-ic"></i>
         <span>Ayuda</span>
     </button>
+
+    <!-- Modal Sugerir Emisora / Comentarios (Google Form incrustado sin cortar audio) -->
+    <div id="suggestStationModal" class="admin-modal hidden">
+        <div class="admin-dashboard-container suggest-modal-box">
+            <div class="dashboard-top-bar suggest-top-bar">
+                <h3><i class="fa-solid fa-radio"></i> Sugerir Emisora o Dejar Comentario</h3>
+                <button id="closeSuggestModalBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="suggest-iframe-wrapper">
+                <iframe
+                    src="https://docs.google.com/forms/d/e/1FAIpQLSeCsBfWEya-HLcQEB5MPxRTPjdfqulHeZX-XDeDa20WWnY57g/viewform?embedded=true"
+                    loading="lazy"
+                    title="Formulario Sol Digital Radio">
+                    Cargando formulario...
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Apoyar el Proyecto (QR Bre-B / Nequi + Llave copiable + Ko-fi) -->
+    <div id="supportProjectModal" class="admin-modal hidden">
+        <div class="admin-dashboard-container support-modal-box">
+            <div class="dashboard-top-bar support-top-bar">
+                <h3><i class="fa-solid fa-heart"></i> Apoya a Sol Digital Radio</h3>
+                <button id="closeSupportModalBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="support-body-content">
+                <p class="support-intro-text">
+                    Sol Digital Radio es gratuita y hecha con dedicación. Si te acompaña en tu día, puedes apoyar su mantenimiento con el valor que desees:
+                </p>
+
+                <div class="qr-showcase-card">
+                    <img src="qr-apoyo.jpeg" alt="Código QR Bre-B y Nequi para apoyar Sol Digital Radio" />
+                    <p class="qr-scan-hint">Escanea desde Nequi, Daviplata o tu banco Bre-B</p>
+                </div>
+
+                <div class="breb-key-box">
+                    <span class="breb-key-label">¿Estás desde el mismo celular? Copia la llave Bre-B / Nequi:</span>
+                    <div class="breb-key-copy-row">
+                        <span id="brebKeyText" class="breb-key-value">@NEQUIELI12442</span>
+                        <button id="copyBrebKeyBtn" class="copy-key-btn" type="button">
+                            <i class="fa-regular fa-copy"></i> Copiar llave
+                        </button>
+                    </div>
+                </div>
+
+                <div class="kofi-secondary-divider">
+                    <span>¿Nos escuchas fuera de Colombia o prefieres aportar con tarjeta?</span>
+                    <a href="https://ko-fi.com/soldigitalsolutions" target="_blank" rel="noopener noreferrer" class="kofi-external-link">
+                        <i class="fa-solid fa-mug-hot"></i> Invítanos un café en Ko-fi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal Contraseña Admin -->
     <div id="adminPasswordModal" class="admin-modal hidden">
