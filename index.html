@@ -1,4 +1,235 @@
-<!-- Modal Centro de Ayuda (Estilo Acordeón Interactivo) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0f19" />
+    <title>Sol Digital Radio - Rocola Digital</title>
+
+    <!-- Open Graph / WhatsApp / Redes Sociales (.png) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sol Digital Radio - Rocola Digital" />
+    <meta property="og:description" content="¡Escucha las mejores emisoras en Sol Digital Radio!" />
+    <meta property="og:image" content="https://soldigitalsolutions.github.io/sol-digital-radio/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:url" content="https://soldigitalsolutions.github.io/sol-digital-radio/" />
+
+    <!-- Twitter / Tarjeta grande -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sol Digital Radio - Rocola Digital" />
+    <meta name="twitter:description" content="¡Escucha las mejores emisoras en Sol Digital Radio!" />
+    <meta name="twitter:image" content="https://soldigitalsolutions.github.io/sol-digital-radio/og-image.png" />
+
+    <!-- Fuentes, PWA Manifest, Íconos y Estilos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2" />
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=2" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+    <audio id="audioStream" preload="none"></audio>
+
+    <!-- Fondo tipográfico dinámico con reflejo dorado -->
+    <div class="brand-wallpaper-layer" aria-hidden="true"></div>
+
+    <div class="radio-chassis-wrapper">
+        <!-- Detalles decorativos de consola/radio visibles solo en PC -->
+        <div class="radio-antenna-deco" aria-hidden="true"></div>
+        <div class="radio-side-dial" aria-hidden="true"></div>
+
+        <div class="jukebox-cabinet">
+            <header class="cabinet-header">
+                <div class="brand-title-group">
+                    <div class="solar-logo-container" aria-hidden="true">
+                        <div class="solar-rays"></div>
+                        <div class="solar-core">
+                            <i class="fa-solid fa-compact-disc core-icon"></i>
+                        </div>
+                        <div class="satellite-orbit-path"></div>
+                        <div class="satellite-orbit">
+                            <i class="fa-solid fa-satellite satellite-icon"></i>
+                            <div class="satellite-tail">
+                                <span class="trail-note">♪</span>
+                                <span class="trail-note">♫</span>
+                                <span class="trail-note">♪</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="modern-title">Sol Digital Radio</h1>
+                        <p class="subtitle">Rocola Digital <span class="sep">•</span> <span class="epamar-sig">Epamar</span></p>
+                    </div>
+                </div>
+
+                <div id="serverStatusIndicator" class="server-status-pill">
+                    <span class="dot"></span>
+                    <span id="statusText">Listo</span>
+                </div>
+            </header>
+
+            <main class="cabinet-main-layout">
+                <section class="console-screen-panel">
+                    <div class="virtual-screen">
+                        <div class="screen-header-bar">
+                            <div id="liveBadgeIndicator" class="live-badge-dynamic">
+                                <span class="pulse-dot"></span>
+                                <span>EN VIVO</span>
+                            </div>
+                        </div>
+
+                        <div id="stationCoverFrame" class="station-cover-frame">
+                            <img id="stationLogoImg" src="" alt="Portada de la emisora" />
+                            <div class="equalizer-overlay">
+                                <span class="bar"></span>
+                                <span class="bar"></span>
+                                <span class="bar"></span>
+                                <span class="bar"></span>
+                            </div>
+                        </div>
+
+                        <div class="station-info-display">
+                            <h2 id="currentTrackTitle">Cargando emisora...</h2>
+                            <p id="currentTrackCategory">Nacionalidad: COLOMBIA</p>
+                            <span id="currentGenreBadge" class="genre-tag">General</span>
+                        </div>
+
+                        <div class="screen-controls-deck">
+                            <div class="playback-buttons-group">
+                                <button id="prevBtn" class="deck-btn" type="button" aria-label="Anterior">
+                                    <i class="fa-solid fa-backward-step"></i>
+                                </button>
+                                <button id="playPauseBtn" class="deck-btn play-main-btn" type="button" aria-label="Reproducir o pausar">
+                                    <i id="playIcon" class="fa-solid fa-play"></i>
+                                </button>
+                                <button id="nextBtn" class="deck-btn" type="button" aria-label="Siguiente">
+                                    <i class="fa-solid fa-forward-step"></i>
+                                </button>
+                            </div>
+
+                            <div class="volume-box">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="audio-visualizer-container">
+                        <canvas id="audioCanvas"></canvas>
+                    </div>
+                </section>
+
+                <section class="directory-panel">
+                    <div id="directoryTabs" class="directory-tabs"></div>
+                    <div id="stationsCatalogGrid" class="stations-catalog-grid"></div>
+                </section>
+            </main>
+
+            <div class="cabinet-global-actions-bar">
+                <button id="installAppBtn" class="install-app-btn-global hidden" type="button">
+                    <i class="fa-solid fa-download"></i> Instalar Aplicación
+                </button>
+
+                <div class="community-actions-row">
+                    <button id="shareAppBtn" class="share-app-btn-global" type="button">
+                        <i class="fa-solid fa-share-nodes"></i> Compartir Radio
+                    </button>
+                    <button id="openSuggestModalBtn" class="suggest-station-btn-global" type="button">
+                        <i class="fa-solid fa-comment-dots"></i> Pedir Emisora / Comentar
+                    </button>
+                    <button id="openSupportModalBtn" class="support-project-btn-global" type="button">
+                        <i class="fa-solid fa-hand-holding-heart"></i> Apoyar este Proyecto
+                    </button>
+                </div>
+            </div>
+
+            <div class="colombia-flag-bar" aria-hidden="true">
+                <div class="stripe yellow"></div>
+                <div class="stripe blue"></div>
+                <div class="stripe red"></div>
+            </div>
+
+            <footer class="cabinet-footer">
+                <p class="brand-signature">Sol Digital Radio <span class="by-text">por</span> <span class="epamar-text">Epamar</span></p>
+                <p class="copyright">Sol Digital Solutions • Rocola Digital</p>
+            </footer>
+        </div>
+
+        <div class="radio-feet-deco" aria-hidden="true">
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <button id="openHelpModalBtn" class="floating-help-pill" type="button" aria-label="Ayuda e instalación">
+        <i class="fa-solid fa-sun sun-ic"></i>
+        <i class="fa-solid fa-radio radio-ic"></i>
+        <span>Ayuda</span>
+    </button>
+
+    <!-- Modal Sugerir Emisora / Comentarios (Google Form incrustado sin cortar audio) -->
+    <div id="suggestStationModal" class="admin-modal hidden">
+        <div class="admin-dashboard-container suggest-modal-box">
+            <div class="dashboard-top-bar suggest-top-bar">
+                <h3><i class="fa-solid fa-radio"></i> Sugerir Emisora o Dejar Comentario</h3>
+                <button id="closeSuggestModalBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="suggest-iframe-wrapper">
+                <iframe
+                    src="https://docs.google.com/forms/d/e/1FAIpQLSeCsBfWEya-HLcQEB5MPxRTPjdfqulHeZX-XDeDa20WWnY57g/viewform?embedded=true"
+                    loading="lazy"
+                    title="Formulario Sol Digital Radio">
+                    Cargando formulario...
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Apoyar el Proyecto (QR Bre-B / Nequi + Llave copiable + Ko-fi) -->
+    <div id="supportProjectModal" class="admin-modal hidden">
+        <div class="admin-dashboard-container support-modal-box">
+            <div class="dashboard-top-bar support-top-bar">
+                <h3><i class="fa-solid fa-hand-holding-heart"></i> Apoya a Sol Digital Radio</h3>
+                <button id="closeSupportModalBtn" class="close-dash-btn" type="button" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="support-body-content">
+                <p class="support-intro-text">
+                    Sol Digital Radio es gratuita y hecha con dedicación. Si te acompaña en tu día, puedes apoyar su mantenimiento con el valor que desees:
+                </p>
+
+                <div class="qr-showcase-card">
+                    <img src="qr-apoyo.jpeg" alt="Código QR Bre-B y Nequi para apoyar Sol Digital Radio" />
+                    <p class="qr-scan-hint">Escanea desde Nequi, Daviplata o tu banco Bre-B</p>
+                </div>
+
+                <div class="breb-key-box">
+                    <span class="breb-key-label">Llave Bre-B:</span>
+                    <div class="breb-key-copy-row">
+                        <span id="brebKeyText" class="breb-key-value">@NEQUIELI12442</span>
+                        <button id="copyBrebKeyBtn" class="copy-key-btn" type="button">
+                            <i class="fa-regular fa-copy"></i> Copiar llave
+                        </button>
+                    </div>
+                </div>
+
+                <div class="kofi-secondary-divider">
+                    <span>¿Nos escuchas fuera de Colombia o prefieres aportar con tarjeta?</span>
+                    <a href="https://ko-fi.com/soldigitalsolutions" target="_blank" rel="noopener noreferrer" class="kofi-external-link">
+                        <i class="fa-solid fa-mug-hot"></i> Invítanos un café en Ko-fi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Centro de Ayuda (Estilo Acordeón Interactivo) -->
     <div id="helpDashboardModal" class="admin-modal hidden">
         <div class="admin-dashboard-container help-faq-modal">
             <div class="dashboard-top-bar help-dash-top">
@@ -133,3 +364,7 @@
             </div>
         </div>
     </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
