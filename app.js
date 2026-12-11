@@ -447,12 +447,59 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- LÓGICA DEL CENTRO DE AYUDA ---
+    // --- LÓGICA DEL CENTRO DE AYUDA (ACORDEONES + DETECCIÓN DE DISPOSITIVO) ---
+    function detectUserDevice() {
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+        const iconEl = document.getElementById('detectedDeviceIcon');
+        const nameEl = document.getElementById('detectedDeviceName');
+        let device = 'pc';
+
+        if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {
+            device = 'iphone';
+            if (iconEl) iconEl.className = 'fa-brands fa-apple';
+            if (nameEl) nameEl.textContent = 'iPhone / iPad';
+        } else if (/android/i.test(ua)) {
+            device = 'android';
+            if (iconEl) iconEl.className = 'fa-brands fa-android';
+            if (nameEl) nameEl.textContent = 'Celular Android';
+        } else {
+            device = 'pc';
+            if (iconEl) iconEl.className = 'fa-solid fa-desktop';
+            if (nameEl) nameEl.textContent = 'Computador / Laptop';
+        }
+
+        switchDeviceTab(device);
+    }
+
+    const accordionTriggers = document.querySelectorAll('.help-accordion-trigger');
+    accordionTriggers.forEach(trigger => {
+        trigger.addEventListener('click', () => {
+            const item = trigger.closest('.help-accordion-item');
+            const panel = item ? item.querySelector('.help-accordion-panel') : null;
+            const isAlreadyOpen = item && item.classList.contains('open');
+
+            // Cierra los demás acordeones para mantener todo limpio
+            document.querySelectorAll('.help-accordion-item').forEach(otherItem => {
+                otherItem.classList.remove('open');
+                const otherBtn = otherItem.querySelector('.help-accordion-trigger');
+                const otherPanel = otherItem.querySelector('.help-accordion-panel');
+                if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+                if (otherPanel) otherPanel.classList.add('hidden');
+            });
+
+            if (!isAlreadyOpen && item && panel) {
+                item.classList.add('open');
+                trigger.setAttribute('aria-expanded', 'true');
+                panel.classList.remove('hidden');
+            }
+        });
+    });
+
     if (openHelpModalBtn) {
         openHelpModalBtn.addEventListener('click', () => {
             if (helpDashboardModal) {
                 helpDashboardModal.classList.remove('hidden');
-                switchDeviceTab('iphone');
+                detectUserDevice();
             }
         });
     }
