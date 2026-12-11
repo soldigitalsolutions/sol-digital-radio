@@ -320,9 +320,10 @@ body {
 }
 .subtitle .sep { color: var(--colombia-yellow); }
 .subtitle .epamar-sig {
+    font-family: 'Playfair Display', Georgia, serif;
     font-style: italic;
     color: #f8fafc;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .server-status-pill {
@@ -1261,6 +1262,11 @@ body {
     padding-top: 10px;
     border-top: 1px dashed #cbd5e1;
 }
+.app-footer-note em {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    color: #003893;
+}
 
 @media (max-width: 480px) {
     .help-dual-actions {
@@ -1268,17 +1274,43 @@ body {
     }
 }
 
+/* --- FRANJA BANDERA DE COLOMBIA Y FIRMA OFICIAL --- */
 .colombia-flag-bar { width: 100%; height: 14px; display: flex; }
 .stripe { height: 100%; flex: 1; }
 .stripe.yellow { background-color: var(--colombia-yellow); flex: 2; }
 .stripe.blue { background-color: var(--colombia-blue); }
 .stripe.red { background-color: var(--colombia-red); }
 
-.cabinet-footer { padding: 14px 20px; background: #070a12; text-align: center; border-top: 1px solid var(--border-color); }
-.brand-signature { font-size: 0.8rem; font-weight: 600; color: var(--colombia-yellow); }
-.brand-signature .by-text { color: var(--text-secondary); font-weight: 400; }
-.brand-signature .epamar-text { font-style: italic; color: #f8fafc; font-weight: 700; }
-.copyright { font-size: 0.65rem; color: var(--text-secondary); margin-top: 2px; }
+.cabinet-footer {
+    padding: 15px 20px;
+    background: linear-gradient(180deg, #0b1325 0%, #070a12 100%);
+    text-align: center;
+    border-top: 1px solid rgba(252, 209, 22, 0.25);
+}
+.brand-signature {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--colombia-yellow);
+    letter-spacing: 0.2px;
+}
+.brand-signature .by-text {
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin: 0 3px;
+}
+.brand-signature .epamar-text {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 0.92rem;
+    letter-spacing: 0.4px;
+}
+.copyright {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    margin-top: 3px;
+}
 
 /* Despeja la firma en móvil para que el botón flotante de Ayuda no la tape */
 @media (max-width: 768px) {
