@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const brebKeyText = document.getElementById('brebKeyText');
 
     // VERSIÓN DEL CATÁLOGO: Sube este número (v20, v21...) cada vez que edites las emisoras aquí
-    const CATALOG_VERSION = 'sol_stations_v20';
+    const CATALOG_VERSION = 'sol_stations_v21';
 
     // Limpia versiones anteriores del almacenamiento local
     Object.keys(localStorage).forEach(key => {
@@ -88,13 +88,34 @@ document.addEventListener('DOMContentLoaded', () => {
             url: "https://radio.garden/api/ara/content/listen/bQueuUi0/channel.mp3?1721304580410", 
             logo: "https://static-media.streema.com/media/cache/69/a8/69a8ef2eda05a23db7ce4fe3b461c337.jpg" 
         },
+        { 
+            name: "Vallenata stereo", 
+            category: "Colombia", 
+            genre: "vallenato",
+            url: "https://stream.zeno.fm/08qxk717fd0uv", 
+            logo: "https://zeno.fm/_ipx/q_100&fit_cover&s_160x160/https://images.zeno.fm/MIOo_t6WrTnauOPI_z1jjT8b7Bn2w5r6SiQrmNsVHv8/rs:fill:256:256/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYWd4emZucGxibTh0YzNSaGRITnlNZ3NTQ2tGMWRHaERiR2xsYm5RWWdJRFF3cHEwOUFnTUN4SU9VM1JoZEdsdmJsQnliMlpwYkdVWWdJRFF3cWFZaXdrTW9nRUVlbVZ1YncvaW1hZ2UvP3U9MTcxNzE5OTQzNDAwMA.webp" 
+        },        
+        { 
+            name: "MTV Flow Latino", 
+            category: "Venezuela", 
+            genre: "Latina",
+            url: "https://stream.zeno.fm/jx1vv3fz9jovv", 
+            logo: "https://th.bing.com/th/id/OIP.FIvn7hyiUAT_ExlAonMGhgHaHa?w=173&h=180&c=7&r=0&o=7&dpr=1.4&pid=1.7&rm=3" 
+        },
+        { 
+            name: "Champeta online", 
+            category: "Colombia", 
+            genre: "Champeta",
+            url: "https://stream.zeno.fm/ptqtr8urtfiuv", 
+            logo: "https://i.imgur.com/XPcpPTY.png" 
+        },        
          { 
             name: "Dj Mixes Club ", 
-            category: "EEUU", 
+            category: "Estados Unidos", 
             genre: "electronica",
             url: "https://radio.djmixes.club/listen/djmixesclub/radio.mp3", 
             logo: "https://djmixes.club/favicon.ico" 
-        },
+        },        
         { 
             name: "80s 90s Super Pop Hits", 
             category: "Australia", 
@@ -108,13 +129,13 @@ document.addEventListener('DOMContentLoaded', () => {
             genre: "General",
             url: "https://stream.zeno.fm/ff5at146ctzuv", 
             logo: "https://images.zeno.fm/8UJWid2yzuklyG4t46NxQ_RChwNKAhm95biVZf62Qnw/rs:fill:304:304/q:75/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYWd4emZucGxibTh0YzNSaGRITnlNZ3NTQ2tGMWRHaERiR2xsYm5RWWdJQ2dpNEtyMkFrTUN4SU9VM1JoZEdsdmJsQnliMlpwYkdVWWdJRGdoLUw3d0FnTW9nRUVlbVZ1YncvaW1hZ2UvP3U9MTY2MDg2NjQ0MDAwMA" 
-        },
+         },
         { 
-            name: "Himnos Cristianos Del Ayer", 
-            category: "colombia", 
-            genre: "cristiana",
-            url: "https://stream.zeno.fm/vkancadp2v8uv", 
-            logo: "https://images.zeno.fm/wuiJiKL-mLyUj54hJGGrjRWahSyjQJzwBC2E5xzmERU/rs:fill:304:304/q:75/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYWd4emZucGxibTh0YzNSaGRITnlNZ3NTQ2tGMWRHaERiR2xsYm5RWWdJQ1FsTEQ5eWdvTUN4SU9VM1JoZEdsdmJsQnliMlpwYkdVWWdJQ3dwcWZwbkFrTW9nRUVlbVZ1YncvaW1hZ2UvP3U9MTY2MTU5MTQ3NjAwMA" 
+            name: "Hip Hop Workout Radio", 
+            category: "Estados Unidos", 
+            genre: "Hip hop",
+            url: "https://stream.revma.ihrhls.com/zc7785", 
+            logo: "https://zeno.fm/_ipx/q_100&fit_cover&s_160x160/https://images.zeno.fm/wwYkKshlr8K1X3i0JLV-I51b8dt3bzZXTKlYyMf6F-o/rs:fill:256:256/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYWd4emZucGxibTh0YzNSaGRITnlNZ3NTQ2tGMWRHaERiR2xsYm5RWWdJQ1E5SWJRdHdzTUN4SU9VM1JoZEdsdmJsQnliMlpwYkdVWWdJRFFvNFM2aWdvTW9nRUVlbVZ1YncvaW1hZ2UvP3U9MTY2MTM3NDkxOTAwMA.webp" 
         }
     ];
 
